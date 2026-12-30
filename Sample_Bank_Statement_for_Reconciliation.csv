@@ -1,0 +1,4 @@
+Txn Date,Narration,Withdrawal,Deposit,Balance
+02/01/2026,Cash deposit,,5000,5000
+20/01/2026,Service charges,100,,4900
+25/01/2026,NEFT interest from XYZ,,300,5200

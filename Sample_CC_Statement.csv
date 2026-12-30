@@ -1,0 +1,8 @@
+Sample cash credit account statement (illustrative figures) - set Interest Settings to one slab at 10% p.a. to test
+Date,Particulars,Debit,Credit,Balance
+01/04/2026,Balance brought forward,,,500000.00 Dr
+15/04/2026,Cash deposit,,100000.00,400000.00 Dr
+30/04/2026,Interest debited,3671.00,,403671.00 Dr
+10/05/2026,RTGS to supplier,50000.00,,453671.00 Dr
+31/05/2026,Interest debited,3730.00,,457401.00 Dr
+31/05/2026,Folio charges incl GST,236.00,,457637.00 Dr

@@ -4,6 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Anil Sharma Financial Calculator with Bank Interest Comparison</title>
+<meta name="theme-color" content="#0F6E5C" />
+<meta name="description" content="Loan EMI, slab-wise term loan, deposits, bank statement interest check and bank reconciliation. Developed by Anil Sharma, Former General Manager, Central Bank of India." />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -517,7 +522,7 @@ body.dark #askMeModal .ask-result-row{background:#18211D!important;border-color:
   <div class="masthead">
     <div>
       <h2 class="masthead-title">Financial Calculator with Bank Interest Comparison</h2>
-      <div class="masthead-sub">EMI &middot; Deposits &middot; Age &middot; Bank Statement Interest &middot; Reconciliation &middot; SHG Grading &middot; <strong>v8.22</strong></div>
+      <div class="masthead-sub">EMI &middot; Deposits &middot; Age &middot; Bank Statement Interest &middot; Reconciliation &middot; SHG Grading &middot; <strong>v8.23</strong></div>
     </div>
     <div class="masthead-badge">
       <strong>Anil Sharma</strong>
@@ -600,8 +605,9 @@ body.dark #askMeModal .ask-result-row{background:#18211D!important;border-color:
           </select>
         </div>
         <div>
-          <label for="startDate">First installment date</label>
+          <label for="startDate">Loan start / disbursement date</label>
           <input type="date" id="startDate" />
+          <div class="hint">First instalment falls one period after this date.</div>
         </div>
         <div>
           <label for="repayType">Repayment type</label>
@@ -676,6 +682,22 @@ body.dark #askMeModal .ask-result-row{background:#18211D!important;border-color:
         </div>
       </div>
       <div id="prepayResult" style="margin-top:14px"></div>
+    </div>
+
+    <div class="card input-card" id="aprCard" style="margin-top:16px;">
+      <div class="stub-title">&#128203; Annual Percentage Rate (APR) &mdash; RBI Key Facts Statement</div>
+      <div class="stub-sub" style="margin:4px 0 12px;color:var(--muted)">APR is the all-in cost of the loan that RBI requires lenders to show in the Key Facts Statement (KFS directions, 15 Apr 2024). It counts the processing fee and every other charge collected at the start, the lender&rsquo;s own and third-party (insurance, legal, stamp duty) alike. Computed as in RBI&rsquo;s KFS illustration: the periodic IRR of the net amount received against the instalments, multiplied by the number of instalments in a year. Uses the schedule above (standard or slab-wise EMI).</div>
+      <div class="grid">
+        <div>
+          <label for="aprFees">Charges paid to the lender (&#8377;)</label>
+          <input type="number" id="aprFees" min="0" step="1" value="0" placeholder="Processing fee, documentation">
+        </div>
+        <div>
+          <label for="aprThirdParty">Third-party charges collected by the lender (&#8377;)</label>
+          <input type="number" id="aprThirdParty" min="0" step="1" value="0" placeholder="Insurance, legal, stamp duty">
+        </div>
+      </div>
+      <div id="aprResult" style="margin-top:14px"></div>
     </div>
 
     <div class="card input-card" id="scenarioCard" style="margin-top:16px;">
@@ -793,8 +815,8 @@ body.dark #askMeModal .ask-result-row{background:#18211D!important;border-color:
 
     <div class="card ledger reverse-check-card" style="margin-top:24px">
       <div class="stub">
-        <div class="stub-title">&#9200; Overdue / Penal Interest</div>
-        <div class="stub-sub">If an instalment is paid late, compute the extra penal interest charged on the overdue amount for the days it was late &mdash; on top of the normal interest for that instalment.</div>
+        <div class="stub-title">&#9200; Overdue / Penal Charges</div>
+        <div class="stub-sub">If an instalment is paid late, compute the penal charge on the overdue amount for the days it was late &mdash; on top of the normal interest for that instalment. Under RBI&rsquo;s Fair Lending Practice &ndash; Penal Charges in Loan Accounts (18 Aug 2023, in force for new loans from 1 Apr 2024), lenders levy <b>penal charges</b>, not penal interest added to the rate; the charge is not capitalised and no further interest is computed on it. The bank&rsquo;s board policy sets the actual charge, which may be a fixed amount instead of a % p.a.</div>
       </div>
       <div style="padding:16px 20px">
         <div class="grid">
@@ -811,7 +833,7 @@ body.dark #askMeModal .ask-result-row{background:#18211D!important;border-color:
             <input type="date" id="penalPaidDate">
           </div>
           <div>
-            <label for="penalRate">Penal rate (% p.a., extra over normal)</label>
+            <label for="penalRate">Penal charge rate (% p.a. on overdue amount)</label>
             <input type="number" id="penalRate" min="0" step="0.01" value="2">
           </div>
           <div>
@@ -868,8 +890,9 @@ body.dark #askMeModal .ask-result-row{background:#18211D!important;border-color:
             <select id="qtrDebitFreq"><option value="3" selected>Quarterly</option><option value="6">Half-Yearly</option></select>
           </div>
           <div>
-            <label for="qtrStartDate">First instalment date</label>
+            <label for="qtrStartDate">Loan start / disbursement date</label>
             <input type="date" id="qtrStartDate" />
+            <div class="hint">First instalment falls one period after this date.</div>
           </div>
           <div>
             <label style="display:block">&nbsp;</label>
@@ -1266,6 +1289,23 @@ body.dark #askMeModal .ask-result-row{background:#18211D!important;border-color:
           </select>
         </div>
         <div>
+          <label for="stmtDayCount">Days in year</label>
+          <select id="stmtDayCount">
+            <option value="365" selected>365 days (fixed)</option>
+            <option value="actual">Actual (366 in a leap year)</option>
+          </select>
+        </div>
+        <div>
+          <label for="stmtPeriod">Bank applies interest</label>
+          <select id="stmtPeriod">
+            <option value="auto" selected>Auto (quarterly for savings, monthly for loans)</option>
+            <option value="1">Monthly</option>
+            <option value="3">Quarterly</option>
+            <option value="6">Half-yearly</option>
+            <option value="12">Yearly</option>
+          </select>
+        </div>
+        <div>
           <label for="stmtBankInterest">Bank-stated interest, optional (&#8377;)</label>
           <input type="number" id="stmtBankInterest" placeholder="Override / total for comparison" />
         </div>
@@ -1435,6 +1475,7 @@ body.dark #askMeModal .ask-result-row{background:#18211D!important;border-color:
         <div><label for="booksMapBalance">Balance column (optional)</label><select id="booksMapBalance"></select></div>
         <div><label for="booksMapDesc">Description column (optional)</label><select id="booksMapDesc"></select></div>
         <div><label for="booksMapHeaderRow">First row is header?</label><select id="booksMapHeaderRow"><option value="yes">Yes</option><option value="no">No</option></select></div>
+        <div><label for="booksConvention">Your books file shows</label><select id="booksConvention"><option value="bank" selected>Debit = money paid out (like a bank statement)</option><option value="ledger">Debit = money received (bank ledger / cash book, e.g. Tally)</option></select></div>
       </div>
       <div class="stub-title" style="margin:22px 0 12px;">Bank columns</div>
       <div class="grid">
@@ -1470,7 +1511,7 @@ body.dark #askMeModal .ask-result-row{background:#18211D!important;border-color:
   <div class="module" id="module-health">
     <div class="eyebrow">CONTROL &middot; 06 APP HEALTH</div>
     <h1 class="page-title">App Health Check</h1>
-    <p class="lede">Check navigation, statement mapping, slab settings, calculation functions, dark mode and local storage before relying on the results.</p>
+    <p class="lede">Check navigation, statement mapping and slab settings, and run self-tests that recompute known answers (EMI, FD, RD, APR, daily-product interest, reconciliation) before relying on the results.</p>
     <div class="card input-card">
       <div class="row" style="justify-content:space-between;align-items:center">
         <div>
@@ -1637,7 +1678,7 @@ body.dark #askMeModal .ask-result-row{background:#18211D!important;border-color:
   </div>
 
   <footer>
-    Developed by <strong>Anil Sharma</strong>, Former General Manager, Central Bank of India &middot; <strong>v8.22</strong>
+    Developed by <strong>Anil Sharma</strong>, Former General Manager, Central Bank of India &middot; <strong>v8.23</strong>
   </footer>
 </div>
 
@@ -1655,7 +1696,10 @@ document.querySelectorAll('.tab').forEach(tab => {
 /* ---------- EMI module logic ---------- */
 const fmtDate = (d) => d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 const fmtINR = (n) => isFinite(n) ? n.toLocaleString("en-IN", { maximumFractionDigits: 2, minimumFractionDigits: 2 }) : "—";
-const addMonths = (date, months) => { const d = new Date(date); d.setMonth(d.getMonth() + months); return d; };
+// v8.23: month-end safe. 31 Jan + 1 month = 28/29 Feb (not 3 Mar), as banks fix instalment dates.
+const addMonths = (date, months) => { const d = new Date(date); const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + months); const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); d.setDate(Math.min(day, last)); return d; };
+// v8.23: local (India) calendar date as YYYY-MM-DD. toISOString() gives the UTC date, which is a day behind before 5:30 AM IST and for local midnights.
+const localISO = (d) => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
 
 /* ---------- Day-count convention: Actual/365 fixed (default, RBI-standard) vs
    Actual/Actual (366 in leap years). A "day factor" is the fraction of a year
@@ -1692,7 +1736,7 @@ function emiRemoveSlab(i){const s=emiLoadSlabs();if(s.length<=1)return;s.splice(
 function emiResetSlabs(){emiSaveSlabs(EMI_DEFAULT_SLABS);emiRenderSlabs();refreshActiveCalculator();}
 function emiSlabSchedule({principal,count,freqMonths,startDate,repaymentType,moratoriumMonths,moratoriumMode,slabs,round}){
  let rows=[],balance=principal,period=0,moratoriumInterest=0;const morat=Math.max(0,Math.floor(moratoriumMonths||0)),pf=freqMonths/12;
- for(let m=1;m<=morat;m++){period++;const opening=balance,interest=emiSlabInterest(opening,slabs,pf),dueDate=addMonths(startDate,m);moratoriumInterest+=interest;if(moratoriumMode==='accrued'){balance=opening+interest;rows.push({period,dueDate,opening,installment:0,interest,principalPaid:0,closing:balance,moratorium:true,moratoriumPaid:false});}else rows.push({period,dueDate,opening,installment:interest,interest,principalPaid:0,closing:balance,moratorium:true,moratoriumPaid:true});}
+ for(let m=1;m<=morat;m++){period++;const opening=balance,interest=emiSlabInterest(opening,slabs,1/12),dueDate=addMonths(startDate,m);moratoriumInterest+=interest;if(moratoriumMode==='accrued'){balance=opening+interest;rows.push({period,dueDate,opening,installment:0,interest,principalPaid:0,closing:balance,moratorium:true,moratoriumPaid:false});}else rows.push({period,dueDate,opening,installment:interest,interest,principalPaid:0,closing:balance,moratorium:true,moratoriumPaid:true});}
  const scheduleStart=addMonths(startDate,morat),n=count;
  if(repaymentType==='equal-principal'){let pp0=balance/n;if(round) pp0=Math.round(pp0);for(let i=1;i<=n;i++){const opening=balance,interest=emiSlabInterest(opening,slabs,pf),pp=i===n?balance:pp0,inst=pp+interest;balance=Math.max(0,balance-pp);period++;rows.push({period,dueDate:addMonths(scheduleStart,i*freqMonths),opening,installment:inst,interest,principalPaid:pp,closing:balance,moratorium:false});}const rr=rows.filter(r=>!r.moratorium);return {rows,installment:rr[0]?.installment||0,firstInstallment:rr[0]?.installment||0,lastInstallment:rr.at(-1)?.installment||0,moratoriumInterest,effectivePrincipal:balance,moratoriumMonths:morat};}
  const startBalance=balance;function remaining(emi){let b=startBalance;for(let i=1;i<=n;i++){const interest=emiSlabInterest(b,slabs,pf);b-=emi-interest;if(b<=0)return 0;}return b;}
@@ -2023,7 +2067,7 @@ document.getElementById('revQuickTo')?.addEventListener('change',()=>{
   if(!document.getElementById('revQuickFrom').value){
     const to=new Date(document.getElementById('revQuickTo').value+'T00:00:00');
     const from=new Date(to); from.setMonth(from.getMonth()-1);
-    document.getElementById('revQuickFrom').value=from.toISOString().slice(0,10);
+    document.getElementById('revQuickFrom').value=localISO(from);
   }
 });
 
@@ -2365,7 +2409,7 @@ document.getElementById('qtrSlabQuickBtn')?.addEventListener('click',()=>{
   document.getElementById(id)?.addEventListener('input',renderQtr);
   document.getElementById(id)?.addEventListener('change',renderQtr);
 });
-document.getElementById('qtrStartDate').value=new Date().toISOString().slice(0,10);
+document.getElementById('qtrStartDate').value=localISO(new Date());
 wireScenarioUI('emi',{name:'scenarioName',save:'scenarioSaveBtn',select:'scenarioSelect',load:'scenarioLoadBtn',del:'scenarioDeleteBtn',msg:'scenarioMsg'});
 wireScenarioUI('qtr',{name:'qtrScenarioName',save:'qtrScenarioSaveBtn',select:'qtrScenarioSelect',load:'qtrScenarioLoadBtn',del:'qtrScenarioDeleteBtn',msg:'qtrScenarioMsg'});
 
@@ -2434,9 +2478,9 @@ document.getElementById('penalCalcBtn')?.addEventListener('click',()=>{
   if(!amount||!dueVal||!paidVal){ if(resultEl) resultEl.innerHTML='<span class="stmt-review">Enter the overdue amount, due date and actual payment date.</span>'; return; }
   const due=new Date(dueVal+'T00:00:00'), paid=new Date(paidVal+'T00:00:00');
   const days=Math.round((paid-due)/86400000);
-  if(days<=0){ if(resultEl) resultEl.innerHTML='<span class="stmt-good">Paid on or before the due date — no overdue/penal interest applies.</span>'; return; }
+  if(days<=0){ if(resultEl) resultEl.innerHTML='<span class="stmt-good">Paid on or before the due date — no overdue penal charge applies.</span>'; return; }
   const penalInterest=amount*penalRate/100*(days/365);
-  if(resultEl) resultEl.innerHTML=`<div>Overdue by <b>${days} day(s)</b> (${fmtDate(due)} to ${fmtDate(paid)}).</div><div style="margin-top:6px">Penal interest: <b>₹${amount} × ${penalRate}% × ${days}/365 = ₹${fmtINR(penalInterest)}</b></div><div class="stub-sub" style="margin-top:6px;color:var(--muted)">This is the extra penal interest only, on top of the instalment's normal interest — add it to the overdue instalment amount to get the total due.</div>`;
+  if(resultEl) resultEl.innerHTML=`<div>Overdue by <b>${days} day(s)</b> (${fmtDate(due)} to ${fmtDate(paid)}).</div><div style="margin-top:6px">Penal charge: <b>₹${fmtINR(amount)} × ${penalRate}% × ${days}/365 = ₹${fmtINR(penalInterest)}</b></div><div class="stub-sub" style="margin-top:6px;color:var(--muted)">This is the penal charge only, on top of the instalment's normal interest. Per RBI's penal charges directions it is kept separate: not added to the principal and no interest is charged on it.</div>`;
 });
 
 function showLoanCalculator(mode){
@@ -2476,50 +2520,66 @@ function renderFloatingRateImpact({principal,annualRate,count,freqMonths,startDa
   const originalCalc=computeSchedule({principal,annualRate,count,freqMonths,startDate,repaymentType,moratoriumMonths:0,moratoriumMode:'paid',round:false});
   const elapsedRows=originalCalc.rows.slice(0,changeAfter);
   const outstandingBalance=elapsedRows.length?elapsedRows[elapsedRows.length-1].closing:principal;
-  const originalEMI=originalCalc.installment;
   const remainingCount=count-changeAfter;
-  const periodRateNew=(newRate/100)*(freqMonths/12);
-
-  let scenarioA_EMI;
-  if(periodRateNew===0) scenarioA_EMI=outstandingBalance/remainingCount;
-  else { const f=Math.pow(1+periodRateNew,remainingCount); scenarioA_EMI=(outstandingBalance*periodRateNew*f)/(f-1); }
-  if(round) scenarioA_EMI=Math.round(scenarioA_EMI);
-  const scenarioA_totalRepay=scenarioA_EMI*remainingCount;
-  const scenarioA_totalInterest=scenarioA_totalRepay-outstandingBalance;
-
-  let scenarioB_periods;
-  if(periodRateNew===0){
-    scenarioB_periods=outstandingBalance/originalEMI;
-  } else {
-    const denom=originalEMI-outstandingBalance*periodRateNew;
-    scenarioB_periods=denom<=0?Infinity:Math.log(originalEMI/denom)/Math.log(1+periodRateNew);
-  }
-  const scenarioB_wholePeriods=isFinite(scenarioB_periods)?Math.ceil(scenarioB_periods):Infinity;
-  const scenarioB_totalRepay=isFinite(scenarioB_wholePeriods)?originalEMI*scenarioB_wholePeriods:NaN;
-  const scenarioB_totalInterest=isFinite(scenarioB_totalRepay)?scenarioB_totalRepay-outstandingBalance:NaN;
-
   const revisionDate=elapsedRows.length?elapsedRows[elapsedRows.length-1].dueDate:startDate;
   const originalEndDate=addMonths(startDate,count*freqMonths);
+  const oldInterestLeft=originalCalc.rows.slice(changeAfter).reduce((s,r)=>s+r.interest,0);
+  const pr=(newRate/100)*(freqMonths/12);
+  if(repaymentType==='equal-principal'){
+    // Equal-principal loans keep the same principal instalment; only the interest part changes.
+    const pp=originalCalc.rows[0].principalPaid;
+    const sim=loanRunOff({balance:outstandingBalance,freqMonths,isSlab:false,annualRate:newRate,slabs:[],fixedPrincipal:pp});
+    resultEl.innerHTML=`<div class="stub-sub">At instalment #${changeAfter} (${fmtDate(revisionDate)}), the outstanding balance is <b>₹${fmtINR(outstandingBalance)}</b>, with <b>${remainingCount}</b> instalments remaining — rate revised from ${annualRate}% to <b>${newRate}%</b> p.a. On an equal-principal loan the principal part stays ₹${fmtINR(pp)} and the tenure is unchanged; only the interest part changes.</div>
+    <div class="table-scroll"><table><thead><tr><th style="text-align:left">&nbsp;</th><th>Old rate</th><th>New rate</th></tr></thead><tbody>
+    <tr><td style="text-align:left">Next instalment</td><td>₹${fmtINR(originalCalc.rows[changeAfter].installment)}</td><td>₹${fmtINR(pp+outstandingBalance*pr)}</td></tr>
+    <tr><td style="text-align:left">Interest still to be paid</td><td class="debit">₹${fmtINR(oldInterestLeft)}</td><td class="debit">₹${fmtINR(sim.totalInterest)}</td></tr></tbody></table></div>`;
+    return;
+  }
+  const originalEMI=originalCalc.installment;
+  let scenarioA_EMI;
+  if(pr===0) scenarioA_EMI=outstandingBalance/remainingCount;
+  else { const f=Math.pow(1+pr,remainingCount); scenarioA_EMI=(outstandingBalance*pr*f)/(f-1); }
+  if(round) scenarioA_EMI=Math.round(scenarioA_EMI);
+  const simA=loanRunOff({balance:outstandingBalance,emi:scenarioA_EMI,freqMonths,isSlab:false,annualRate:newRate,slabs:[],maxCount:remainingCount});
+  const simB=loanRunOff({balance:outstandingBalance,emi:originalEMI,freqMonths,isSlab:false,annualRate:newRate,slabs:[]});
+  const scenarioB_wholePeriods=simB.count;
   const scenarioB_endDate=isFinite(scenarioB_wholePeriods)?addMonths(revisionDate,scenarioB_wholePeriods*freqMonths):null;
-
   const tenureChangeText=isFinite(scenarioB_wholePeriods)
     ? (scenarioB_wholePeriods>remainingCount
-        ? `tenure extends by ${scenarioB_wholePeriods-remainingCount} instalment(s) — new closing date ${fmtDate(scenarioB_endDate)} vs the original ${fmtDate(originalEndDate)}`
+        ? `tenure extends by ${scenarioB_wholePeriods-remainingCount} instalment(s) — new closing date ${fmtDate(scenarioB_endDate)} vs the original ${fmtDate(originalEndDate)}; the last instalment is ₹${fmtINR(simB.lastInstallment)}`
         : (scenarioB_wholePeriods<remainingCount
-            ? `tenure shortens by ${remainingCount-scenarioB_wholePeriods} instalment(s) — new closing date ${fmtDate(scenarioB_endDate)} vs the original ${fmtDate(originalEndDate)}`
+            ? `tenure shortens by ${remainingCount-scenarioB_wholePeriods} instalment(s) — new closing date ${fmtDate(scenarioB_endDate)} vs the original ${fmtDate(originalEndDate)}; the last instalment is ₹${fmtINR(simB.lastInstallment)}`
             : `tenure stays the same`))
     : `the existing instalment doesn't even cover the new interest — at this instalment amount the loan would never close`;
-
   resultEl.innerHTML=`
-    <div class="stub-sub" style="margin-bottom:10px">At instalment #${changeAfter} (${fmtDate(revisionDate)}), the outstanding balance is <b>₹${fmtINR(outstandingBalance)}</b>, with <b>${remainingCount}</b> instalments remaining — rate revised from ${annualRate}% to <b>${newRate}%</b> p.a.</div>
+    <div class="stub-sub" style="margin-bottom:10px">At instalment #${changeAfter} (${fmtDate(revisionDate)}), the outstanding balance is <b>₹${fmtINR(outstandingBalance)}</b>, with <b>${remainingCount}</b> instalments remaining — rate revised from ${annualRate}% to <b>${newRate}%</b> p.a. Interest still to be paid at the old rate: ₹${fmtINR(oldInterestLeft)}.</div>
     <div class="table-scroll"><table>
       <thead><tr><th style="text-align:left">Scenario</th><th>Instalment</th><th>Remaining tenure</th><th>Interest still to be paid</th></tr></thead>
       <tbody>
-        <tr><td style="text-align:left"><b>A. Revise the EMI, keep the original closing date</b></td><td>₹${fmtINR(scenarioA_EMI)}</td><td>${remainingCount} instalments (unchanged)</td><td class="debit">₹${fmtINR(scenarioA_totalInterest)}</td></tr>
-        <tr><td style="text-align:left"><b>B. Keep the same EMI, let the tenure change</b></td><td>₹${fmtINR(originalEMI)} (unchanged)</td><td>${isFinite(scenarioB_wholePeriods)?scenarioB_wholePeriods+' instalments':'never closes'}</td><td class="debit">${isFinite(scenarioB_totalInterest)?'₹'+fmtINR(scenarioB_totalInterest):'—'}</td></tr>
+        <tr><td style="text-align:left"><b>A. Revise the EMI, keep the original closing date</b></td><td>₹${fmtINR(scenarioA_EMI)}</td><td>${remainingCount} instalments (unchanged)</td><td class="debit">₹${fmtINR(simA.totalInterest)}</td></tr>
+        <tr><td style="text-align:left"><b>B. Keep the same EMI, let the tenure change</b></td><td>₹${fmtINR(originalEMI)} (unchanged)</td><td>${isFinite(scenarioB_wholePeriods)?scenarioB_wholePeriods+' instalments':'never closes'}</td><td class="debit">${isFinite(simB.totalInterest)?'₹'+fmtINR(simB.totalInterest):'—'}</td></tr>
       </tbody>
     </table></div>
     <div class="stub-sub" style="margin-top:10px"><b>Scenario A:</b> the EMI changes from ₹${fmtINR(originalEMI)} to ₹${fmtINR(scenarioA_EMI)} (${scenarioA_EMI>=originalEMI?'up':'down'} by ₹${fmtINR(Math.abs(scenarioA_EMI-originalEMI))}); the loan still closes on the originally scheduled date.<br><b>Scenario B:</b> the EMI stays at ₹${fmtINR(originalEMI)}; ${tenureChangeText}.</div>`;
+}
+
+/* v8.23: run a loan off month by month (flat or slab rate) so interest totals reflect the smaller last instalment.
+   Earlier versions took EMI x whole number of instalments, which overstated interest by up to one EMI. */
+function loanRunOff({balance,emi,freqMonths,isSlab,annualRate,slabs,fixedPrincipal,maxCount}){
+  const pf=freqMonths/12;
+  let b=balance,n=0,totalInterest=0,lastInstallment=0;
+  const limit=maxCount||2400;
+  while(b>0.005&&n<limit){
+    const interest=isSlab?emiSlabInterest(b,slabs,pf):b*(annualRate/100)*pf;
+    let pp;
+    if(fixedPrincipal) pp=Math.min(b,fixedPrincipal);
+    else { if(emi-interest<=0&&!maxCount) return {count:Infinity,totalInterest:Infinity,lastInstallment:NaN}; pp=Math.min(b,emi-interest); }
+    n++;
+    if(maxCount&&n===maxCount) pp=b;
+    totalInterest+=interest; lastInstallment=pp+interest; b-=pp;
+  }
+  if(b>0.005) return {count:Infinity,totalInterest:Infinity,lastInstallment:NaN};
+  return {count:n,totalInterest,lastInstallment};
 }
 
 /* ---------- Part-prepayment / foreclosure helpers — generic for flat or slab rate ---------- */
@@ -2565,6 +2625,7 @@ function renderPrepaymentImpact({rows,installment,method,annualRate,count,freqMo
   const afterN=Math.floor(Number(document.getElementById('prepayAfter').value)||0);
   const amount=Number(document.getElementById('prepayAmount').value)||0;
   const mode=document.getElementById('prepayMode').value;
+  const equalPrincipal=document.getElementById('repayType')?.value==='equal-principal';
   const regularRows=rows.filter(r=>!r.moratorium);
   if(afterN<1||afterN>=regularRows.length||!amount){
     resultEl.innerHTML=`<div class="stub-sub" style="color:var(--clay)">Enter a prepayment instalment number (1–${Math.max(1,regularRows.length-1)}) and a prepayment amount greater than zero.</div>`;
@@ -2578,40 +2639,45 @@ function renderPrepaymentImpact({rows,installment,method,annualRate,count,freqMo
   const dueDateAt=regularRows[afterN-1].dueDate;
   const origInterestRemaining=regularRows.slice(afterN).reduce((s,r)=>s+r.interest,0);
   const origEndDate=regularRows[regularRows.length-1].dueDate;
-
+  const head=`<div class="stub-sub" style="margin-bottom:8px">After instalment #${afterN} (${fmtDate(dueDateAt)}), outstanding balance ₹${fmtINR(balanceBefore)} is reduced by the ₹${fmtINR(amount)} prepayment to ₹${fmtINR(balanceAfter)}.</div>`;
   if(balanceAfter<=0){
-    resultEl.innerHTML=`<div class="stub-sub">After instalment #${afterN} (${fmtDate(dueDateAt)}), outstanding balance is ₹${fmtINR(balanceBefore)}. <b>The prepayment of ₹${fmtINR(amount)} fully covers this</b> — the loan is foreclosed right after instalment #${afterN}, saving the entire ₹${fmtINR(origInterestRemaining)} of interest that would otherwise have been paid over the remaining ${remainingCount} instalments (through ${fmtDate(origEndDate)}).</div>`;
+    resultEl.innerHTML=`<div class="stub-sub">After instalment #${afterN} (${fmtDate(dueDateAt)}), outstanding balance is ₹${fmtINR(balanceBefore)}. <b>The prepayment of ₹${fmtINR(amount)} fully covers this</b> — the loan is foreclosed right after instalment #${afterN}, saving the entire ₹${fmtINR(origInterestRemaining)} of interest that would otherwise have been paid over the remaining ${remainingCount} instalments (through ${fmtDate(origEndDate)}). Check the loan agreement for any foreclosure charge (RBI does not allow one on floating-rate loans to individuals for non-business purposes).</div>`;
     return;
   }
+  const keepLabel=equalPrincipal?'principal instalment':'EMI';
+  const curInst=equalPrincipal?regularRows[afterN-1].principalPaid:installment;
   let html='';
   if(mode==='reduce-tenure'){
-    const newN=solveTenureForEMI({balance:balanceAfter,emi:installment,freqMonths,isSlab,annualRate,slabs});
-    const newWhole=isFinite(newN)?Math.ceil(newN):Infinity;
-    const newTotalRepay=isFinite(newWhole)?installment*newWhole:NaN;
-    const newInterest=isFinite(newTotalRepay)?newTotalRepay-balanceAfter:NaN;
+    const sim=equalPrincipal
+      ? loanRunOff({balance:balanceAfter,freqMonths,isSlab,annualRate,slabs,fixedPrincipal:curInst})
+      : loanRunOff({balance:balanceAfter,emi:installment,freqMonths,isSlab,annualRate,slabs});
+    const newWhole=sim.count;
     const newEndDate=isFinite(newWhole)?addMonths(dueDateAt,newWhole*freqMonths):null;
     const savedPeriods=isFinite(newWhole)?remainingCount-newWhole:null;
-    html=`
-      <div class="stub-sub" style="margin-bottom:8px">After instalment #${afterN} (${fmtDate(dueDateAt)}), outstanding balance ₹${fmtINR(balanceBefore)} is reduced by the ₹${fmtINR(amount)} prepayment to ₹${fmtINR(balanceAfter)}.</div>
-      <div class="table-scroll"><table><thead><tr><th style="text-align:left">&nbsp;</th><th>Without prepayment</th><th>With prepayment (EMI unchanged, tenure reduced)</th></tr></thead><tbody>
-      <tr><td style="text-align:left">Instalment</td><td>₹${fmtINR(installment)}</td><td>₹${fmtINR(installment)} (unchanged)</td></tr>
-      <tr><td style="text-align:left">Remaining instalments</td><td>${remainingCount}</td><td>${isFinite(newWhole)?newWhole:'—'}</td></tr>
+    html=head+`
+      <div class="table-scroll"><table><thead><tr><th style="text-align:left">&nbsp;</th><th>Without prepayment</th><th>With prepayment (${keepLabel} unchanged, tenure reduced)</th></tr></thead><tbody>
+      <tr><td style="text-align:left">${equalPrincipal?'Principal per instalment':'Instalment'}</td><td>₹${fmtINR(curInst)}</td><td>₹${fmtINR(curInst)} (unchanged)</td></tr>
+      <tr><td style="text-align:left">Remaining instalments</td><td>${remainingCount}</td><td>${isFinite(newWhole)?newWhole+(isFinite(sim.lastInstallment)?' (last one ₹'+fmtINR(sim.lastInstallment)+')':''):'—'}</td></tr>
       <tr><td style="text-align:left">Loan closes on</td><td>${fmtDate(origEndDate)}</td><td>${newEndDate?fmtDate(newEndDate):'—'}</td></tr>
-      <tr><td style="text-align:left">Interest remaining to be paid</td><td class="debit">₹${fmtINR(origInterestRemaining)}</td><td class="debit">${isFinite(newInterest)?'₹'+fmtINR(newInterest):'—'}</td></tr>
+      <tr><td style="text-align:left">Interest remaining to be paid</td><td class="debit">₹${fmtINR(origInterestRemaining)}</td><td class="debit">${isFinite(sim.totalInterest)?'₹'+fmtINR(sim.totalInterest):'—'}</td></tr>
       </tbody></table></div>
-      <div class="stub-sub" style="margin-top:8px">${savedPeriods>0?`Tenure shortens by <b>${savedPeriods} instalment(s)</b>, saving approximately <b>₹${fmtINR(origInterestRemaining-newInterest)}</b> in interest.`:'No change in tenure at this prepayment level.'}</div>`;
+      <div class="stub-sub" style="margin-top:8px">${savedPeriods>0?`Tenure shortens by <b>${savedPeriods} instalment(s)</b>, saving <b>₹${fmtINR(origInterestRemaining-sim.totalInterest)}</b> in interest.`:'No change in tenure at this prepayment level.'}</div>`;
   } else {
-    const newEMI=solveEMIForBalance({balance:balanceAfter,count:remainingCount,freqMonths,isSlab,annualRate,slabs});
-    const newTotalRepay=newEMI*remainingCount;
-    const newInterest=newTotalRepay-balanceAfter;
-    html=`
-      <div class="stub-sub" style="margin-bottom:8px">After instalment #${afterN} (${fmtDate(dueDateAt)}), outstanding balance ₹${fmtINR(balanceBefore)} is reduced by the ₹${fmtINR(amount)} prepayment to ₹${fmtINR(balanceAfter)}.</div>
-      <div class="table-scroll"><table><thead><tr><th style="text-align:left">&nbsp;</th><th>Without prepayment</th><th>With prepayment (tenure unchanged, EMI reduced)</th></tr></thead><tbody>
-      <tr><td style="text-align:left">Instalment</td><td>₹${fmtINR(installment)}</td><td>₹${fmtINR(newEMI)}</td></tr>
+    let newInst,sim;
+    if(equalPrincipal){
+      newInst=balanceAfter/remainingCount;
+      sim=loanRunOff({balance:balanceAfter,freqMonths,isSlab,annualRate,slabs,fixedPrincipal:newInst,maxCount:remainingCount});
+    } else {
+      newInst=solveEMIForBalance({balance:balanceAfter,count:remainingCount,freqMonths,isSlab,annualRate,slabs});
+      sim=loanRunOff({balance:balanceAfter,emi:newInst,freqMonths,isSlab,annualRate,slabs,maxCount:remainingCount});
+    }
+    html=head+`
+      <div class="table-scroll"><table><thead><tr><th style="text-align:left">&nbsp;</th><th>Without prepayment</th><th>With prepayment (tenure unchanged, ${keepLabel} reduced)</th></tr></thead><tbody>
+      <tr><td style="text-align:left">${equalPrincipal?'Principal per instalment':'Instalment'}</td><td>₹${fmtINR(curInst)}</td><td>₹${fmtINR(newInst)}</td></tr>
       <tr><td style="text-align:left">Remaining instalments</td><td>${remainingCount}</td><td>${remainingCount} (unchanged)</td></tr>
-      <tr><td style="text-align:left">Interest remaining to be paid</td><td class="debit">₹${fmtINR(origInterestRemaining)}</td><td class="debit">₹${fmtINR(newInterest)}</td></tr>
+      <tr><td style="text-align:left">Interest remaining to be paid</td><td class="debit">₹${fmtINR(origInterestRemaining)}</td><td class="debit">₹${fmtINR(sim.totalInterest)}</td></tr>
       </tbody></table></div>
-      <div class="stub-sub" style="margin-top:8px">EMI reduces from ₹${fmtINR(installment)} to ₹${fmtINR(newEMI)} (down by ₹${fmtINR(installment-newEMI)}), saving approximately <b>₹${fmtINR(origInterestRemaining-newInterest)}</b> in interest.</div>`;
+      <div class="stub-sub" style="margin-top:8px">${equalPrincipal?'Principal instalment':'EMI'} reduces from ₹${fmtINR(curInst)} to ₹${fmtINR(newInst)} (down by ₹${fmtINR(curInst-newInst)}), saving <b>₹${fmtINR(origInterestRemaining-sim.totalInterest)}</b> in interest.</div>`;
   }
   resultEl.innerHTML=html;
 }
@@ -2688,7 +2754,7 @@ function renderEmi() {
   const missing=[];
   if(!principal) missing.push('a loan amount greater than zero');
   if(!count) missing.push('a valid loan period');
-  if(!startDateVal) missing.push('the first instalment date');
+  if(!startDateVal) missing.push('the loan start (disbursement) date');
   if(missing.length){
     if(validationEl){ validationEl.style.display='block'; validationEl.innerHTML=`Please enter ${missing.join(' and ')} to see the schedule.`; }
     return;
@@ -2705,6 +2771,7 @@ function renderEmi() {
   renderFloatingRateImpact({principal,annualRate,count,freqMonths,startDate,repaymentType,method,round});
   renderPrepaymentImpact({rows,installment,method,annualRate,count,freqMonths,principal});
   lastEmiExport={rows,method,principal,annualRate,count,freqMonths,startDate,repaymentType};
+  try{ if(typeof renderAPR==='function') renderAPR({rows,principal,startDate}); }catch(e){ console.warn('APR skipped',e); }
 
   const regularRows = rows.filter(r => !r.moratorium);
   const totalInterest = rows.reduce((s, r) => s + r.interest, 0);
@@ -2724,7 +2791,7 @@ function renderEmi() {
         { label: "Total principal", value: fmtINR(principal), color: "var(--green)" },
       ];
   if(method==='slab'){
-    stats.push({ label: "Interest method", value: "Progressive slabs", color: "var(--brass)" });
+    stats.push({ label: "Interest method", value: "Progressive slabs", color: "var(--brass)", raw: true });
   }
   if (moratoriumMonths > 0) {
     if (moratoriumMode === 'accrued') {
@@ -2739,7 +2806,7 @@ function renderEmi() {
   document.getElementById('summary').innerHTML = stats.map(s => `
     <div class="stat">
       <div class="stat-label">${s.label}</div>
-      <div class="stat-value" style="color:${s.color}">&#8377; ${s.value}</div>
+      <div class="stat-value" style="color:${s.color}">${s.raw ? '' : '&#8377; '}${s.value}</div>
     </div>`).join('');
 
   const labels = rows.map(r => `#${r.period}`);
@@ -2937,14 +3004,14 @@ document.getElementById('emiSlabQuickBtn')?.addEventListener('click',()=>{
 document.getElementById('emiAddSlabBtn')?.addEventListener('click',emiAddSlab);
 document.getElementById('emiResetSlabBtn')?.addEventListener('click',emiResetSlabs);
 
-document.getElementById('startDate').value = new Date().toISOString().slice(0,10);
+document.getElementById('startDate').value = localISO(new Date());
 (function(){
   const toEl=document.getElementById('revQuickTo'), fromEl=document.getElementById('revQuickFrom');
   if(toEl&&fromEl){
     const today=new Date();
     const prior=new Date(today); prior.setMonth(prior.getMonth()-1);
-    toEl.value=today.toISOString().slice(0,10);
-    fromEl.value=prior.toISOString().slice(0,10);
+    toEl.value=localISO(today);
+    fromEl.value=localISO(prior);
   }
 })();
 try { renderEmi(); } catch (e) { console.error('renderEmi failed:', e); }
@@ -2959,7 +3026,7 @@ document.querySelectorAll('#depositTabs .subtab').forEach(t => {
   });
 });
 
-const todayStr = new Date().toISOString().slice(0,10);
+const todayStr = localISO(new Date());
 ['fdStartDate','rdStartDate','sipStartDate'].forEach(id => document.getElementById(id).value = todayStr);
 
 /* ---------- FD / Reinvestment ---------- */
@@ -2969,8 +3036,14 @@ function tenureToDays(val, unit) {
   return val * 365; // years
 }
 
+function fdActualDays(tenureVal, tenureUnit, startDate) {
+  // v8.23: real calendar days from the deposit date to the maturity date.
+  if (tenureUnit === 'days' || !startDate) return tenureToDays(tenureVal, tenureUnit);
+  const totalMonths = tenureUnit === 'years' ? tenureVal * 12 : tenureVal;
+  return Math.round((addMonths(startDate, totalMonths) - new Date(startDate)) / 86400000);
+}
 function computeFD({ principal, annualRate, tenureVal, tenureUnit, mode, startDate }) {
-  const totalDays = tenureToDays(tenureVal, tenureUnit);
+  const totalDays = fdActualDays(tenureVal, tenureUnit, startDate);
   const tenureYears = totalDays / 365;
   const rows = [];
 
@@ -2997,7 +3070,11 @@ function computeFD({ principal, annualRate, tenureVal, tenureUnit, mode, startDa
   } else if (mode === 'payout-monthly') {
     // discounted monthly rate: 12 monthly payouts ≈ equivalent value to 4 exact quarterly payouts
     compoundsPerYear = 12;
-    periodRate = (annualRate / 100) / (12 * (1 + annualRate / 400));
+    // v8.23: three monthly payments, re-valued at the monthly rate to the quarter end, equal one quarter's interest:
+    // m(1+i)^2 + m(1+i) + m = P x r/4  =>  m = P x (r/4) / (3 + 3i + i^2), i = r/12.
+    // (Earlier versions divided by (1 + r/400), a whole quarter's discount, which under-paid every month.)
+    const mi = (annualRate / 100) / 12;
+    periodRate = ((annualRate / 100) / 4) / (3 + 3 * mi + mi * mi);
     reinvest = false;
   } else {
     const map = { 'cum-monthly': 12, 'cum-quarterly': 4, 'cum-halfyearly': 2, 'cum-yearly': 1 };
@@ -3047,7 +3124,7 @@ function renderFD() {
   const startDate = new Date(startDateVal + "T00:00:00");
 
   const { rows, maturity, totalInterest, reinvest } = computeFD({ principal, annualRate, tenureVal, tenureUnit, mode, startDate });
-  const years = tenureToDays(tenureVal, tenureUnit) / 365;
+  const years = fdActualDays(tenureVal, tenureUnit, startDate) / 365;
   const effYield = years > 0 ? (Math.pow((principal + totalInterest) / principal, 1 / years) - 1) * 100 : 0;
 
   const stats = reinvest
@@ -3085,32 +3162,23 @@ function renderFD() {
 
 /* ---------- Recurring Deposit ---------- */
 function computeRD({ installment, annualRate, months, startDate }) {
-  const quarterlyRate = annualRate / 100 / 4;
-  let balance = 0;
-  let qStartBalance = 0;
-  let qDeposits = [];
+  // v8.23: Indian bank (IBA) method. Each instalment earns interest only from the month it is paid, compounded
+  // quarterly. An instalment with m months left to the quarter end grows by (1+i)^(m/3), i = rate/400.
+  // This reproduces the IBA maturity formula M = R[(1+i)^n - 1] / (1 - (1+i)^(-1/3)), n = quarters.
+  // (Earlier versions gave every instalment in a quarter a full quarter's interest, which overstated maturity.)
+  const i = annualRate / 100 / 4;
+  let balance = 0, qIndex = 1, m = 0;
   const quarters = [];
-  let qIndex = 1;
-
-  for (let m = 1; m <= months; m++) {
-    balance += installment;
-    qDeposits.push(m);
-    if (m % 3 === 0) {
-      const interest = balance * quarterlyRate;
-      balance += interest;
-      const d = addMonths(startDate, m);
-      quarters.push({ quarter: qIndex, date: d, opening: qStartBalance, deposited: qDeposits.length * installment, interest, closing: balance, partial: false });
-      qStartBalance = balance;
-      qDeposits = [];
-      qIndex++;
-    }
-  }
-  if (qDeposits.length > 0) {
-    const fraction = qDeposits.length / 3;
-    const interest = balance * quarterlyRate * fraction;
-    balance += interest;
-    const d = addMonths(startDate, months);
-    quarters.push({ quarter: qIndex, date: d, opening: qStartBalance, deposited: qDeposits.length * installment, interest, closing: balance, partial: true });
+  while (m < months) {
+    const qMonths = Math.min(3, months - m);
+    const opening = balance;
+    let closing = opening * Math.pow(1 + i, qMonths / 3);
+    for (let k = 0; k < qMonths; k++) closing += installment * Math.pow(1 + i, (qMonths - k) / 3);
+    const deposited = qMonths * installment;
+    const interest = closing - opening - deposited;
+    m += qMonths;
+    balance = closing;
+    quarters.push({ quarter: qIndex++, date: addMonths(startDate, m), opening, deposited, interest, closing, partial: qMonths < 3 });
   }
   const totalDeposited = installment * months;
   return { quarters, maturity: balance, totalDeposited, totalInterest: balance - totalDeposited };
@@ -3697,6 +3765,15 @@ function stmtPdfGetDocument(data){
   if(!window.pdfjsLib)throw new Error('PDF reader is not available.');
   return window.pdfjsLib.getDocument({data:data,password:stmtPdfPasswordCallback});
 }
+// v8.23: turn every date-formatted number cell into a DD/MM/YYYY string (time-zone free), so later parsing
+// keeps the Indian day-first order whatever date format the workbook used.
+function fcFixDateCells(wb){
+  try{
+    (wb.SheetNames||[]).forEach(n=>{const ws=wb.Sheets[n];if(!ws)return;Object.keys(ws).forEach(a=>{if(a[0]==='!')return;const c=ws[a];
+      if(c&&c.t==='n'&&c.z&&XLSX.SSF.is_date(c.z)){const d=XLSX.SSF.parse_date_code(c.v);if(d&&d.y>1900){const t=String(d.d).padStart(2,'0')+'/'+String(d.m).padStart(2,'0')+'/'+d.y;c.t='s';c.v=t;c.w=t;delete c.z;}}});});
+  }catch(e){console.warn('Date cell fix skipped',e);}
+  return wb;
+}
 async function parseStatementFile(file) {
   const ext=file.name.split('.').pop().toLowerCase();
   if(ext==='xlsx'){
@@ -3705,7 +3782,7 @@ async function parseStatementFile(file) {
     // contains transaction rows. This keeps the rest of the statement engine
     // unchanged and avoids breaking the main application script.
     const data=await file.arrayBuffer();
-    const wb=XLSX.read(data,{type:'array',cellDates:true,raw:false,nodim:true,WTF:false});
+    const wb=fcFixDateCells(XLSX.read(data,{type:'array',cellDates:false,cellNF:true,raw:false,nodim:true,WTF:false}));
     const norm=v=>String(v??'').replace(/[\r\n]+/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
     const aliases={
       date:['transaction date','txn date','tran date','trans date','post date','posting date','value date','date'],
@@ -3772,7 +3849,8 @@ async function parseStatementFile(file) {
   }
   if(ext==='xls'||ext==='csv'){
     const data=await file.arrayBuffer();
-    const wb=XLSX.read(data,{type:'array',cellDates:true,nodim:true,WTF:false});
+    // v8.23: CSV is read as plain text (raw) so 01/04/2026 stays 1 April; XLS date cells are rewritten as DD/MM/YYYY.
+    const wb=fcFixDateCells(XLSX.read(data,{type:'array',cellDates:false,cellNF:true,raw:ext==='csv',nodim:true,WTF:false}));
     const sheet=wb.Sheets[wb.SheetNames[0]];
     if(!sheet)throw new Error('The worksheet could not be read.');
     const rows=XLSX.utils.sheet_to_json(sheet,{header:1,raw:true,defval:'',blankrows:true});
@@ -5486,7 +5564,7 @@ function stmtRenderResults(result,slabs){
     {label:'Bank interest charged',value:'₹ '+stmtMoney(result.bankInterestCharged||0),cls:''},
     {label:'Other bank charges',value:'₹ '+stmtMoney(result.bankCharges||0),cls:''},
     {label:'Net bank interest',value:bankAvailable?'₹ '+stmtMoney(totalBank):'Not detected',cls:''},
-    {label:'Difference',value:bankAvailable?((diff>=0?'+':'−')+'₹ '+stmtMoney(Math.abs(diff||0))):'—',cls:bankAvailable?(Math.abs(diff||0)<0.01?'stmt-good':'stmt-review'):''},
+    {label:'Difference',value:bankAvailable?((diff>=0?'+':'−')+'₹ '+stmtMoney(Math.abs(diff||0))):'—',cls:bankAvailable?(Math.abs(diff||0)<=Math.max(1,0.5*((result.bankEntries||[]).filter(e=>/^Interest (credited|charged)$/.test(e.type)).length))?'stmt-good':'stmt-review'):''},
     {label:'Days calculated',value:String((result.calculatedDays??(result.daily||[]).length)),cls:''},
     ...(excludedDays?[{label:acctType==='loan'?'Days excluded (credit balance)':'Days excluded (debit balance)',value:String(excludedDays),cls:'stmt-review'}]:[])
   ].map(s=>`<div class="stat"><div class="stat-label">${s.label}</div><div class="stat-value ${s.cls}">${s.value}</div></div>`).join('');
@@ -5497,7 +5575,7 @@ function stmtRenderResults(result,slabs){
   months.forEach(m=>{
     const credited=Number(m.bankInterestCredited||0),charged=Number(m.bankInterestCharged||0),net=credited-charged;
     const d=(credited||charged)?m.interest-Math.abs(net):null;
-    const status=m.partial?'<span class="stmt-review">Partial statement period</span>':((credited||charged)?(Math.abs(d)<0.01?'<span class="stmt-good">Matches</span>':'<span class="stmt-review">Review</span>'):'<span class="hint">No interest entry found</span>');
+    const status=m.partial?'<span class="stmt-review">Partial statement period</span>':((credited||charged)?(Math.abs(d)<=1?'<span class="stmt-good">Matches (within ₹1 rounding)</span>':'<span class="stmt-review">Review</span>'):'<span class="hint">No interest entry found</span>');
     const excludedNote=m.excludedDays?`<div class="hint" style="margin-top:2px">${m.excludedDays} day(s) excluded — ${acctType==='loan'?'credit':'debit'} balance not eligible</div>`:'';
     h+=`<tr><td style="text-align:left">${stmtMonthLabel(m.month)}</td><td>${m.days}</td><td>${m.calculatedDays}${excludedNote}</td><td>₹${stmtMoney(m.dailyProduct)}</td><td>₹${stmtMoney(m.interest)}</td><td>${credited?'₹'+stmtMoney(credited):'—'}</td><td>${charged?'₹'+stmtMoney(charged):'—'}</td><td>${(credited||charged)?'₹'+stmtMoney(Math.abs(net)):'—'}</td><td>${d===null?'—':(d>=0?'+':'−')+'₹'+stmtMoney(Math.abs(d))}</td><td>${status}</td></tr>`;
   });
@@ -5535,7 +5613,7 @@ function stmtRenderResults(result,slabs){
     const note=holder.firstElementChild;if(note){note.id='stmtExcludedMonthsNote';document.getElementById('stmtTable').after(note);}
   }
 
-  let note='Daily product × annual slab rate ÷ 365. The number of calendar days in each month determines how many daily products are accumulated. Every month in the uploaded statement is shown in the month-wise table, including partial first/last months.';
+  let note='Daily product × annual slab rate ÷ '+(stmtDayCountMode()==='actual'?'365 (366 for days in a leap year)':'365')+'. The number of calendar days in each month determines how many daily products are accumulated. Every month in the uploaded statement is shown in the month-wise table, including partial first/last months.';
   note += acctType==='loan'
     ? ' Loan / OD / CC account selected: only days with a debit closing balance (the amount owed) are used for interest; days the account shows a credit balance are excluded.'
     : ' Deposit / Savings account selected: only days with a credit closing balance earn interest; days the account is overdrawn (a debit balance) are excluded.';
@@ -5545,7 +5623,8 @@ function stmtRenderResults(result,slabs){
   else if(result.firstMonthMode==='from-first-day-closing-balance') note += ' The first transaction is on the 1st and no separate brought-forward balance was available, so its supplied closing balance is used as the 1st-day balance.';
   else if(result.firstMonthMode==='from-opening-balance'||result.firstMonthMode==='full') note += ' The available opening / brought-forward balance is used to establish the daily balances.';
   note += ' Bank interest and other charges are detected from the current statement transaction narration, Debit/Credit/Amount/DR-CR and running-balance movement; previous uploads are not used. Interest and charges are kept separate.';
-  document.getElementById('stmtLedgerSub').insertAdjacentHTML('afterend',`<div class="note" style="margin:10px 20px">${stmtEsc(note)}</div>`);
+  document.getElementById('stmtMethodNote')?.remove();
+  document.getElementById('stmtLedgerSub').insertAdjacentHTML('afterend',`<div class="note" id="stmtMethodNote" style="margin:10px 20px">${stmtEsc(note)}</div>`);
   document.getElementById('stmtResults').style.display='block';
   document.getElementById('stmtDailyCard').style.display='none';
   document.getElementById('stmtShowDailyBtn').textContent='Show daily calculation';
@@ -5570,11 +5649,11 @@ function stmtShowDaily(){
   slabs.forEach((s,i)=>h+=`<th>Slab ${i+1} product</th><th>Rate</th><th>Daily interest</th>`);
   h+='<th>Total daily interest</th></tr></thead><tbody>';
   days.forEach(d=>{
-    const basisNote=d.eligible===false?'Excluded — not eligible':'365-day annual divisor';
+    const basisNote=d.eligible===false?'Excluded — not eligible':((d.yearDays||365)+'-day annual divisor');
     h+=`<tr><td style="text-align:left">${stmtDate(d.date)}</td><td>${d.daysInMonth}</td><td>₹${rowBalanceLabel(d)}</td><td>₹${stmtMoney(d.balance)}</td><td>${basisNote}</td>`;
     slabs.forEach((s,i)=>{
       const p=d.parts[i]||{portion:0,rate:s.rate};
-      const di=p.portion*p.rate/100/365;
+      const di=p.portion*p.rate/100/(d.yearDays||365);
       h+=`<td>₹${stmtMoney(p.portion)}</td><td>${Number(p.rate).toFixed(2)}%</td><td>₹${stmtMoney(di)}</td>`;
     });
     h+=`<td><b>₹${stmtMoney(d.interest)}</b></td></tr>`;
@@ -5584,7 +5663,7 @@ function stmtShowDaily(){
   h+='</tbody><tfoot><tr><th colspan="3" style="text-align:left">TOTAL</th><th>₹'+stmtMoney(totalProduct)+'</th>';
   slabs.forEach((s,i)=>{
     const product=days.reduce((a,d)=>a+((d.parts[i]||{}).portion||0),0);
-    const interest=days.reduce((a,d)=>a+((d.parts[i] ? d.parts[i].portion*d.parts[i].rate/100/365 : 0)),0);
+    const interest=days.reduce((a,d)=>a+((d.parts[i] ? d.parts[i].portion*d.parts[i].rate/100/(d.yearDays||365) : 0)),0);
     h+=`<th>₹${stmtMoney(product)}</th><th></th><th>₹${stmtMoney(interest)}</th>`;
   });
   h+=`<th>₹${stmtMoney(totalInterest)}</th></tr></tfoot>`;
@@ -5932,29 +6011,7 @@ stmtRenderSlabs(stmtLoadSlabs());
 })();
 
 /* ---------- App Health Check ---------- */
-function runHealthCheck(){
-  const tests=[];
-  const add=(name,ok,detail)=>tests.push({name,ok,detail});
-  add('Simple Calculator menu',!!document.querySelector('[data-module="simplecalc"]')&&!!document.getElementById('module-simplecalc'),'Simple calculator is present');
-  add('Bank Statement Interest menu',!!document.querySelector('[data-module="statement"]'),'Highlighted menu is present');
-  add('Health Check menu',!!document.querySelector('[data-module="health"]'),'Health Check tab is present');
-  add('Statement upload',!!document.getElementById('stmtFile'),'Upload control is present');
-  add('Column mapping',!!document.getElementById('mapDate')&&!!document.getElementById('mapBalance'),'Date and Balance mapping controls are present');
-  add('Interest Settings',!!document.getElementById('stmtSlabs')&&!!document.getElementById('stmtAddSlabBtn'),'Slab/rate settings are present');
-  add('Slab persistence',!!localStorage.getItem('financial_stmt_interest_slabs_v11'),'Saved slab configuration exists');
-  add('Dark mode',document.body.classList.contains('dark'),'Dark mode is currently '+(document.body.classList.contains('dark')?'ON':'OFF'));
-  add('Daily interest engine',typeof stmtCalculate==='function'&&typeof stmtBuildDaily==='function'&&typeof stmtAllocate==='function','Calculation functions are available; partial calendar months are excluded from totals');
-  let rows=[];
-  try{rows=stmtRowsFromMapping();}catch(e){}
-  add('Statement rows',rows.length>0,rows.length?rows.length+' transaction rows mapped':'Upload a statement and confirm mapping to test transaction rows');
-  const slabs=stmtLoadSlabs();
-  add('Slab validity',stmtValidateSlabs(slabs).length===0,stmtValidateSlabs(slabs).length?'Invalid slab configuration':'Slab configuration is valid');
-  const ok=tests.filter(x=>x.ok).length, total=tests.length;
-  document.getElementById('healthSummary').innerHTML=`<div class="stat"><div class="stat-label">Checks passed</div><div class="stat-value ${ok===total?'health-ok':'health-bad'}">${ok} / ${total}</div></div><div class="stat"><div class="stat-label">Status</div><div class="stat-value">${ok===total?'READY':'REVIEW'}</div></div>`;
-  document.getElementById('healthTable').innerHTML='<thead><tr><th style="text-align:left">Check</th><th>Status</th><th style="text-align:left">Details</th></tr></thead><tbody>'+
-    tests.map(t=>`<tr><td style="text-align:left">${stmtEsc(t.name)}</td><td class="${t.ok?'health-ok':'health-bad'}">${t.ok?'PASS':'CHECK'}</td><td style="text-align:left">${stmtEsc(t.detail)}</td></tr>`).join('')+'</tbody>';
-}
-document.getElementById('healthRunBtn')?.addEventListener('click',runHealthCheck);
+document.getElementById('healthRunBtn')?.addEventListener('click',()=>runHealthCheck());
 
 /* ---------- Bank Reconciliation ---------- */
 let reconBooksRows = [];
@@ -6038,6 +6095,7 @@ document.getElementById('reconBankFile').addEventListener('change', async (e) =>
   });
 });
 
+function guessColumn(headers, keywords) { return stmtGuessColumn(headers || [], keywords); }
 function extractReconTransactions(rows, prefix) {
   const headerYes = document.getElementById(prefix + 'MapHeaderRow').value !== 'no';
   const dataRows = headerYes ? rows.slice(1) : rows;
@@ -6051,8 +6109,12 @@ function extractReconTransactions(rows, prefix) {
     debit: debitIdx >= 0 ? parseNumberFlexible(r[debitIdx]) : 0,
     credit: creditIdx >= 0 ? parseNumberFlexible(r[creditIdx]) : 0,
     balance: balIdx >= 0 ? parseNumberFlexible(r[balIdx]) : null,
-    desc: descIdx >= 0 ? String(r[descIdx] || '') : '',
-  })).filter(t => t.date && (t.debit || t.credit));
+    desc: descIdx >= 0 ? stmtEsc(String(r[descIdx] || '')) : '',
+  })).map(t => {
+    // v8.23: a bank ledger / cash book records money received as Debit. Turn it round so it lines up with the bank statement.
+    if (prefix === 'books' && document.getElementById('booksConvention')?.value === 'ledger') return { ...t, debit: Math.abs(t.credit || 0), credit: Math.abs(t.debit || 0) };
+    return { ...t, debit: Math.abs(t.debit || 0), credit: Math.abs(t.credit || 0) };
+  }).filter(t => t.date && (t.debit || t.credit));
 }
 
 function lastBalance(tx) {
@@ -7246,29 +7308,25 @@ document.getElementById('askMeModal')?.addEventListener('click',function(e){
       const k=stmtDayKey(d),tx=byDay[k]||[],m=stmtMonthKey(d);
       if(m!==currentMonth){ currentMonth=m; monthOpening=actualBalance; }
       const openingForDay=actualBalance;
+      // v8.23: actualBalance is the true end-of-day balance carried forward. basis is the balance that bears
+      // interest for this day: the same, less any interest/charge posted that day (whatever its order).
+      // Earlier versions dropped such a posting from the following days' balances as well, until the next transaction.
+      let basis=actualBalance;
       if(tx.length){
         const wb=tx.filter(r=>r.balance!==null&&Number.isFinite(Number(r.balance)));
+        const special=tx.filter(r=>stmtInterestTx(r).isInterest||stmtChargeTx(r).isCharge);
         if(wb.length){
-          // Interest/charges posted on a day must not earn interest on that same day.
-          // Use the last balance before those non-interest-bearing bank postings.
-          let operational=wb;
-          const special=tx.filter(r=>stmtInterestTx(r).isInterest||stmtChargeTx(r).isCharge);
-          if(special.length&&wb.length>=2) operational=wb.slice(0,-1);
-          const chosen=(operational.length?operational[operational.length-1]:wb[wb.length-1]);
+          const chosen=wb[wb.length-1];
           actualBalance=stmtDayEligible(Number(chosen.balance),chosen.balanceDrCr,accountType).actual;
         }else{
-          tx.forEach(r=>{
-            const special=stmtInterestTx(r).isInterest||stmtChargeTx(r).isCharge;
-            actualBalance += Number(r.credit||0)-Number(r.debit||0);
-            // The posted charge/interest remains part of the running balance for
-            // subsequent days, but not for the current day's interest basis.
-            if(special) actualBalance -= Number(r.credit||0)-Number(r.debit||0);
-          });
+          tx.forEach(r=>{ actualBalance += Number(r.credit||0)-Number(r.debit||0); });
         }
+        basis=actualBalance;
+        special.forEach(r=>{ basis -= Number(r.credit||0)-Number(r.debit||0); });
       }
-      const cls=stmtClassifyBalance(actualBalance,accountType);
+      const cls=stmtClassifyBalance(basis,accountType);
       days.push({date:new Date(d),month:m,daysInMonth:new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),
-        opening:openingForDay,monthOpening,balance:cls.magnitude,actualBalance,eligible:cls.eligible,balanceType:cls.type,
+        opening:openingForDay,monthOpening,balance:cls.magnitude,actualBalance:basis,closingActual:actualBalance,eligible:cls.eligible,balanceType:cls.type,
         hasTransaction:tx.length>0,txCount:tx.length});
     }
 
@@ -7281,15 +7339,16 @@ document.getElementById('askMeModal')?.addEventListener('click',function(e){
       const m=monthlyMap[x.month]??={month:x.month,days:x.daysInMonth,calculatedDays:0,dailyProduct:0,interest:0,
         slabProducts:slabs.map(()=>0),slabInterest:slabs.map(()=>0),
         actualInterest:0,bankInterestCredited:0,bankInterestCharged:0,bankCharges:0,
-        openingBalance:x.monthOpening,closingBalance:x.actualBalance,excludedDays:0,excludedBalanceTotal:0};
+        openingBalance:x.monthOpening,closingBalance:(x.closingActual??x.actualBalance),excludedDays:0,excludedBalanceTotal:0};
       const parts=allocate(x.balance,slabs);
       x.parts=parts;
-      x.interest=parts.reduce((a,p)=>a+p.portion*p.rate/100/365,0);
-      m.dailyProduct+=x.balance; m.calculatedDays++; m.interest+=x.interest; m.closingBalance=x.actualBalance;
+      const yd=stmtYearDaysFor(x.date); x.yearDays=yd;
+      x.interest=parts.reduce((a,p)=>a+p.portion*p.rate/100/yd,0);
+      m.dailyProduct+=x.balance; m.calculatedDays++; m.interest+=x.interest; m.closingBalance=(x.closingActual??x.actualBalance);
       if(!x.eligible){ m.excludedDays++; m.excludedBalanceTotal+=Math.abs(x.actualBalance); }
       parts.forEach((p,i)=>{
         m.slabProducts[i]+=p.portion;
-        m.slabInterest[i]+=p.portion*p.rate/100/365;
+        m.slabInterest[i]+=p.portion*p.rate/100/yd;
       });
     });
 
@@ -7343,7 +7402,7 @@ document.getElementById('askMeModal')?.addEventListener('click',function(e){
       autoBankInterest:detectedMagnitude,
       bankInterestCredited,bankInterestCharged,bankCharges,
       bankInterestNet:detectedNet,bankEntries,
-      opening:days[0]?.opening??openingActual,closing:days.at(-1)?.actualBalance??actualBalance,
+      opening:days[0]?.opening??openingActual,closing:days.at(-1)?.closingActual??actualBalance,
       startDate,firstMonthMode,partial:!firstComplete||!lastComplete,
       calculatedDays:all.reduce((a,m)=>a+m.calculatedDays,0)
     };
@@ -7584,6 +7643,194 @@ document.getElementById('askMeModal')?.addEventListener('click',function(e){
     }
   });
 })();
+</script>
+<script>
+/* ---------- v8.23 additions: day-count option, interest-period comparison, APR, self-test health check, offline ---------- */
+const FC_VERSION='8.23';
+
+/* Day-count basis for the bank statement interest engine. 365 fixed is the default (as before). */
+function stmtDayCountMode(){ return document.getElementById('stmtDayCount')?.value==='actual'?'actual':'365'; }
+function stmtYearDaysFor(d){
+  if(stmtDayCountMode()!=='actual') return 365;
+  const y=(d instanceof Date)?d.getFullYear():new Date(d).getFullYear();
+  return isLeapYear(y)?366:365;
+}
+(function(){
+  const el=document.getElementById('stmtDayCount');
+  try{ const saved=localStorage.getItem('financial_stmt_daycount_v1'); if(el&&saved) el.value=saved; }catch(e){}
+  el?.addEventListener('change',()=>{ try{localStorage.setItem('financial_stmt_daycount_v1',el.value);}catch(e){} if(stmtLastResult) window.stmtRunCalculation(); });
+  const per=document.getElementById('stmtPeriod');
+  try{ const saved=localStorage.getItem('financial_stmt_period_v1'); if(per&&saved) per.value=saved; }catch(e){}
+  per?.addEventListener('change',()=>{ try{localStorage.setItem('financial_stmt_period_v1',per.value);}catch(e){} if(stmtLastResult) stmtRenderPeriodComparison(stmtLastResult.result); });
+})();
+
+/* ---------- Interest-application period comparison ----------
+   Savings interest is credited quarterly (or at shorter rests) on the daily product, and loan / OD / CC interest is
+   applied monthly. Comparing the bank's posting month by month makes every non-posting month look wrong, so this
+   table groups the daily interest by the bank's application period (Indian financial year: Apr–Jun, Jul–Sep, …)
+   and puts each bank posting against the period it belongs to. A posting dated on the 1st–5th of the first month
+   of a period is treated as the previous period's interest (some banks post on the next working day). */
+function stmtPeriodMonths(result){
+  const v=document.getElementById('stmtPeriod')?.value||'auto';
+  if(v==='auto') return result&&result.accountType==='loan'?1:3;
+  return Number(v)||3;
+}
+function stmtPeriodKey(date,p){
+  const m=date.getMonth(), fy=m>=3?date.getFullYear():date.getFullYear()-1, fm=(m+9)%12;
+  return fy+'-'+String(Math.floor(fm/p)).padStart(2,'0');
+}
+function stmtPeriodLabel(key,p){
+  const [fy,idx]=key.split('-').map(Number);
+  const startFm=idx*p, endFm=startFm+p-1;
+  const toDate=fm=>new Date(fm<=8?fy:fy+1,(fm+3)%12,1);
+  const a=toDate(startFm), b=toDate(endFm);
+  const mon=d=>d.toLocaleDateString('en-IN',{month:'short'});
+  if(p===1) return mon(a)+' '+a.getFullYear();
+  return mon(a)+(a.getFullYear()!==b.getFullYear()?' '+a.getFullYear():'')+' – '+mon(b)+' '+b.getFullYear();
+}
+function stmtRenderPeriodComparison(result){
+  const tbl=document.getElementById('stmtTable');
+  if(!tbl) return;
+  let card=document.getElementById('stmtPeriodCard');
+  if(!card){
+    card=document.createElement('div');
+    card.className='card ledger'; card.id='stmtPeriodCard'; card.style.marginTop='24px';
+    card.innerHTML='<div class="stub"><div class="stub-title">Interest by application period</div><div class="stub-sub" id="stmtPeriodSub"></div></div><div id="stmtPeriodSummary" class="summary" style="margin:12px 20px 0"></div><div class="table-scroll"><table id="stmtPeriodTable"></table></div><div class="note" id="stmtPeriodNote" style="margin:10px 20px"></div>';
+    const host=tbl.closest('.card')||tbl.parentElement;
+    host.after(card);
+  }
+  if(!result||result.error||!(result.daily||[]).length){ card.style.display='none'; return; }
+  card.style.display='block';
+  const p=stmtPeriodMonths(result), loan=result.accountType==='loan';
+  const periods={};
+  const get=k=>periods[k]??={key:k,calDays:0,days:0,product:0,interest:0,bankCredit:0,bankDebit:0,first:null,last:null};
+  (result.daily||[]).forEach(d=>{
+    const g=get(stmtPeriodKey(d.date,p));
+    g.days++; g.product+=Number(d.balance||0); g.interest+=Number(d.interest||0);
+    if(!g.first||d.date<g.first) g.first=new Date(d.date);
+    if(!g.last||d.date>g.last) g.last=new Date(d.date);
+  });
+  Object.values(periods).forEach(g=>{
+    const [fy,idx]=g.key.split('-').map(Number);
+    const startFm=idx*p;
+    const a=new Date(startFm<=8?fy:fy+1,(startFm+3)%12,1);
+    const b=addMonths(a,p);
+    g.calDays=Math.round((b-a)/86400000);
+  });
+  (result.bankEntries||[]).forEach(e=>{
+    if(e.type!=='Interest credited'&&e.type!=='Interest charged') return;
+    let d=new Date(e.date);
+    const fm=(d.getMonth()+9)%12;
+    if(d.getDate()<=5 && fm%p===0){ const prev=new Date(d); prev.setDate(0); d=prev; }
+    const g=get(stmtPeriodKey(d,p));
+    if(e.type==='Interest credited') g.bankCredit+=Number(e.amount||0); else g.bankDebit+=Number(e.amount||0);
+  });
+  const list=Object.values(periods).sort((x,y)=>x.key.localeCompare(y.key));
+  let tCalc=0,tBank=0,matched=0,checked=0;
+  let h='<thead><tr><th style="text-align:left">Period</th><th>Days</th><th>Daily product</th><th>Calculated interest</th><th>Rounded to ₹1</th><th>Bank interest</th><th>Difference</th><th>Status</th></tr></thead><tbody>';
+  list.forEach(g=>{
+    const bank=loan?(g.bankDebit-g.bankCredit):(g.bankCredit-g.bankDebit);
+    const has=(g.bankCredit||g.bankDebit)>0;
+    const rounded=Math.round(g.interest);
+    const diff=g.interest-bank;
+    const part=g.days<g.calDays;
+    let status;
+    if(!has) status=part?'<span class="hint">Part period · no posting yet</span>':'<span class="stmt-review">No bank posting found</span>';
+    else { checked++; if(Math.abs(diff)<=1){matched++;status='<span class="stmt-good">Matches (within ₹1)</span>';} else status='<span class="stmt-review">'+(diff>0?'Bank posted less':'Bank posted more')+'</span>'+(part?' <span class="hint">(part period)</span>':''); }
+    tCalc+=g.interest; if(has) tBank+=bank;
+    h+=`<tr><td style="text-align:left">${stmtPeriodLabel(g.key,p)}</td><td>${g.days}${part?' of '+g.calDays:''}</td><td>₹${stmtMoney(g.product)}</td><td>₹${stmtMoney(g.interest)}</td><td>₹${stmtMoney(rounded)}</td><td>${has?'₹'+stmtMoney(bank):'—'}</td><td>${has?(diff>=0?'+':'−')+'₹'+stmtMoney(Math.abs(diff)):'—'}</td><td>${status}</td></tr>`;
+  });
+  h+=`</tbody><tfoot><tr><th style="text-align:left">TOTAL</th><th>${list.reduce((a,g)=>a+g.days,0)}</th><th>₹${stmtMoney(list.reduce((a,g)=>a+g.product,0))}</th><th>₹${stmtMoney(tCalc)}</th><th></th><th>₹${stmtMoney(tBank)}</th><th></th><th></th></tr></tfoot>`;
+  document.getElementById('stmtPeriodTable').innerHTML=h;
+  const pl={1:'Monthly',3:'Quarterly',6:'Half-yearly',12:'Yearly'}[p]||(p+'-monthly');
+  document.getElementById('stmtPeriodSub').textContent=`${pl} application · ${list.length} period(s) · ${loan?'interest charged on the debit balance':'interest credited on the credit balance'}`;
+  const calcPosted=list.filter(g=>(g.bankCredit||g.bankDebit)>0).reduce((a,g)=>a+g.interest,0);
+  document.getElementById('stmtPeriodSummary').innerHTML=[
+    {l:'Periods with a bank posting',v:String(checked)},
+    {l:'Matching within ₹1',v:checked?matched+' of '+checked:'—'},
+    {l:'Calculated, posted periods',v:'₹ '+stmtMoney(calcPosted)},
+    {l:'Bank interest, same periods',v:'₹ '+stmtMoney(tBank)},
+    {l:'Difference, same periods',v:checked?((calcPosted-tBank>=0?'+':'−')+'₹ '+stmtMoney(Math.abs(calcPosted-tBank))):'—'}
+  ].map(s=>`<div class="stat"><div class="stat-label">${s.l}</div><div class="stat-value">${s.v}</div></div>`).join('');
+  document.getElementById('stmtPeriodNote').innerHTML='This table compares like with like: the interest the app calculates for each '+pl.toLowerCase()+' period against the bank posting for that period, so a quarter-end credit is not compared with a single month. Change <b>Bank applies interest</b> in the settings if your bank uses another rest. RBI requires savings interest on the daily product and loan interest at monthly rests (agricultural loans can follow crop seasons). Banks round interest to the nearest rupee, so a difference of up to ₹1 a period is normal. Periods at the start or end of the statement may be part periods.';
+}
+(function(){
+  const orig=window.stmtRenderResults;
+  if(typeof orig!=='function') return;
+  window.stmtRenderResults=function(result,slabs){ orig(result,slabs); try{ stmtRenderPeriodComparison(result); }catch(e){ console.warn('Period comparison skipped',e); } };
+})();
+
+/* ---------- APR (RBI Key Facts Statement) ---------- */
+// Whole months between the loan start and each due date (equal periods, as in RBI's KFS illustration).
+function aprMonthsBetween(a,b){ return Math.max(0,(b.getFullYear()-a.getFullYear())*12+(b.getMonth()-a.getMonth())); }
+function computeAPR({net,flows}){
+  // flows: [{t: months from disbursement, amt}] ; solve sum(amt/(1+r)^t) = net for monthly r
+  if(!(net>0)||!flows.length) return null;
+  const pv=r=>flows.reduce((s,f)=>s+f.amt/Math.pow(1+r,f.t),0);
+  let lo=-0.99,hi=1;
+  if(pv(hi)>net) return null;
+  for(let i=0;i<200;i++){ const mid=(lo+hi)/2; if(pv(mid)>net) lo=mid; else hi=mid; }
+  const r=(lo+hi)/2;
+  return {monthly:r,apr:r*12*100,effective:(Math.pow(1+r,12)-1)*100};
+}
+function renderAPR({rows,principal,startDate}){
+  const el=document.getElementById('aprResult'); if(!el) return;
+  const fees=Math.max(0,Number(document.getElementById('aprFees')?.value)||0);
+  const tp=Math.max(0,Number(document.getElementById('aprThirdParty')?.value)||0);
+  const net=principal-fees-tp;
+  const flows=(rows||[]).filter(r=>r.installment>0).map(r=>({t:aprMonthsBetween(startDate,r.dueDate),amt:r.installment}));
+  const res=computeAPR({net,flows});
+  if(!res){ el.innerHTML='<div class="stub-sub" style="color:var(--clay)">Enter charges smaller than the loan amount to see the APR.</div>'; return; }
+  const totalPaid=flows.reduce((s,f)=>s+f.amt,0);
+  el.innerHTML=`<div class="summary" style="margin:0">
+    <div class="stat"><div class="stat-label">Net amount received</div><div class="stat-value">₹ ${fmtINR(net)}</div></div>
+    <div class="stat"><div class="stat-label">Total of instalments</div><div class="stat-value">₹ ${fmtINR(totalPaid)}</div></div>
+    <div class="stat"><div class="stat-label">APR (as in RBI KFS)</div><div class="stat-value" style="color:var(--brass)">${res.apr.toFixed(2)} %</div></div>
+    <div class="stat"><div class="stat-label">Effective annual cost (compounded)</div><div class="stat-value">${res.effective.toFixed(2)} %</div></div></div>
+    <div class="stub-sub" style="margin-top:8px">Charges collected upfront: ₹${fmtINR(fees+tp)}. APR here is the monthly IRR × 12, the way RBI's KFS illustration states it (₹20,000 for 24 months at 15% with ₹400 charges gives 17.07%). Charges that depend on events (penal charges, foreclosure) are not part of APR.</div>`;
+}
+['aprFees','aprThirdParty'].forEach(id=>document.getElementById(id)?.addEventListener('input',()=>{ try{renderEmi();}catch(e){} }));
+try{ renderEmi(); }catch(e){ console.warn('renderEmi after v8.23 init',e); }
+
+/* ---------- App Health Check: structure checks + calculation self-tests with known answers ---------- */
+function runHealthCheck(){
+  const tests=[];
+  const add=(name,ok,detail,group)=>tests.push({name,ok,detail,group:group||'Self-test'});
+  const near=(a,b,t)=>Math.abs(a-b)<=(t??0.01);
+  const safe=(name,fn)=>{ try{ fn(); }catch(e){ add(name,false,'Error: '+e.message); } };
+  add('Menus present',['emi','deposits','simplecalc','age','statement','recon','health','shg'].every(m=>document.querySelector(`[data-module="${m}"]`)),'All eight menus are on the page','Structure');
+  add('Statement upload and mapping',!!document.getElementById('stmtFile')&&!!document.getElementById('mapDate')&&!!document.getElementById('mapBalance'),'Upload and column mapping controls are present','Structure');
+  const slabs=stmtLoadSlabs();
+  add('Statement slab settings valid',stmtValidateSlabs(slabs).length===0,stmtValidateSlabs(slabs).length?'Invalid slab configuration — open Interest Settings':'Slab configuration is valid','Structure');
+  add('Libraries',typeof XLSX!=='undefined',typeof XLSX!=='undefined'?'Excel reader is loaded'+(typeof Chart!=='undefined'?' · charts loaded':' · charts not loaded (offline first visit)'):'Excel reader not loaded — open the app once with internet so it can be stored for offline use','Structure');
+  safe('EMI formula',()=>{ const r=computeSchedule({principal:1000000,annualRate:9.5,count:60,freqMonths:1,startDate:new Date(2026,0,15),repaymentType:'equal-installment',moratoriumMonths:0,moratoriumMode:'paid',round:false}); add('EMI formula',near(r.installment,21001.86),'₹10,00,000 at 9.5% for 60 months: expected ₹21,001.86, got ₹'+fmtINR(r.installment)); add('Schedule closes at nil',near(r.rows.at(-1).closing,0)&&near(r.rows.reduce((s,x)=>s+x.principalPaid,0),1000000),'Principal repaid ₹'+fmtINR(r.rows.reduce((s,x)=>s+x.principalPaid,0))); });
+  safe('Month-end due dates',()=>{ const d=addMonths(new Date(2026,0,31),1); add('Month-end due dates',d.getMonth()===1&&d.getDate()===28,'31 Jan 2026 + 1 month: expected 28 Feb 2026, got '+fmtDate(d)); });
+  safe('FD cumulative',()=>{ const r=computeFD({principal:100000,annualRate:7.25,tenureVal:3,tenureUnit:'years',mode:'cum-quarterly',startDate:new Date(2026,0,1)}); add('FD cumulative (quarterly)',near(r.maturity,124054.70),'₹1,00,000 at 7.25% for 3 years: expected ₹1,24,054.70, got ₹'+fmtINR(r.maturity)); });
+  safe('FD monthly payout',()=>{ const r=computeFD({principal:100000,annualRate:7.25,tenureVal:1,tenureUnit:'years',mode:'payout-monthly',startDate:new Date(2026,0,1)}); const i=0.0725/12, q=100000*0.0725/4, m=r.rows[0].interest; const back=m*Math.pow(1+i,2)+m*(1+i)+m; add('FD monthly payout (discounted)',near(back,q,0.01),'Three monthly payouts of ₹'+fmtINR(m)+' re-valued to quarter end = ₹'+fmtINR(back)+'; quarterly interest ₹'+fmtINR(q)); });
+  safe('RD',()=>{ const r=computeRD({installment:1000,annualRate:7,months:12,startDate:new Date(2026,0,1)}); const i=0.0175, exp=1000*(Math.pow(1+i,4)-1)/(1-Math.pow(1+i,-1/3)); add('Recurring deposit',near(r.maturity,exp,0.05),'₹1,000 a month for 12 months at 7%: IBA formula ₹'+fmtINR(exp)+', got ₹'+fmtINR(r.maturity)); });
+  safe('APR',()=>{ const res=computeAPR({net:19600,flows:Array.from({length:24},(_,k)=>({t:k+1,amt:969.73}))}); add('APR (RBI KFS illustration)',res&&near(res.apr,17.07,0.01),'₹20,000, 24 months, 15%, ₹400 charges: RBI shows 17.07%, got '+(res?res.apr.toFixed(2):'—')+'%'); });
+  safe('Daily-product interest',()=>{
+    const keep=window.__fiqMapped;
+    try{
+      window.__fiqMapped={opening:100000,openingTag:null};
+      const rows=[{date:new Date(2026,0,14),debit:0,credit:50000,balance:150000,balanceDrCr:null,narration:'NEFT credit'},{date:new Date(2026,1,10),debit:20000,credit:0,balance:130000,balanceDrCr:null,narration:'ATM withdrawal'}];
+      const r=window.stmtCalculate(rows,[{to:null,rate:3}],null,'deposit');
+      const exp=(13*100000+18*150000+9*150000+19*130000)*0.03/365;
+      add('Savings daily product (365-day)',near(r.total,exp,0.005),'1 Jan–28 Feb 2026 at 3%: expected ₹'+stmtMoney(exp)+', got ₹'+stmtMoney(r.total));
+    } finally { window.__fiqMapped=keep; }
+  });
+  safe('Reconciliation',()=>{ const books=[{date:new Date(2026,0,1),debit:0,credit:5000,balance:5000,desc:''},{date:new Date(2026,0,5),debit:2000,credit:0,balance:3000,desc:''}]; const bank=[{date:new Date(2026,0,2),debit:0,credit:5000,balance:5000,desc:''},{date:new Date(2026,0,20),debit:100,credit:0,balance:4900,desc:''}]; const res=reconcile(books,bank,5); const st=buildReconciliationStatement(3000,4900,res.booksOnly,res.bankOnly); add('Bank reconciliation statement',near(st.diff,0)&&res.matchedCount===1,'Books ₹3,000 + cheque not presented ₹2,000 − bank charge ₹100 = bank ₹4,900; residual ₹'+fmtINR(st.diff)); add('Reconciliation column guess',typeof guessColumn==='function'&&guessColumn(['Txn Date','Withdrawal','Deposit'],['deposit'])===2,'Header row columns are recognised'); });
+  const ok=tests.filter(x=>x.ok).length, total=tests.length;
+  document.getElementById('healthSummary').innerHTML=`<div class="stat"><div class="stat-label">Checks passed</div><div class="stat-value ${ok===total?'health-ok':'health-bad'}">${ok} / ${total}</div></div><div class="stat"><div class="stat-label">Status</div><div class="stat-value">${ok===total?'READY':'REVIEW'}</div></div><div class="stat"><div class="stat-label">Version</div><div class="stat-value">v${FC_VERSION}</div></div>`;
+  document.getElementById('healthTable').innerHTML='<thead><tr><th style="text-align:left">Check</th><th>Type</th><th>Status</th><th style="text-align:left">Details</th></tr></thead><tbody>'+
+    tests.map(t=>`<tr><td style="text-align:left">${stmtEsc(t.name)}</td><td>${stmtEsc(t.group)}</td><td class="${t.ok?'health-ok':'health-bad'}">${t.ok?'PASS':'CHECK'}</td><td style="text-align:left">${stmtEsc(t.detail)}</td></tr>`).join('')+'</tbody>';
+}
+
+/* ---------- Offline use: register the service worker (needs https, as on GitHub Pages) ---------- */
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Offline cache not registered',e)); });
+}
+
 </script>
 </body>
 </html>
