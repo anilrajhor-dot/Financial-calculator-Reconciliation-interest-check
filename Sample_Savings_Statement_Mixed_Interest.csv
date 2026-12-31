@@ -1,0 +1,15 @@
+Sample savings statement with other interest entries (illustrative) - set one slab at 3% p.a. Only the two SB interest credits should be counted.
+Opening Balance,,,,"1,00,000.00"
+Date,Narration,Withdrawal,Deposit,Balance
+14/01/2026,NEFT CR from ABC Traders,,50000.00,150000.00
+20/01/2026,INT ON FD 1234567890,,1200.00,151200.00
+05/02/2026,Sweep FD interest credited,,350.00,151550.00
+10/02/2026,ATM WDL,20000.00,,131550.00
+15/03/2026,Int recovered loan ac 9988776655,2500.00,,129050.00
+31/03/2026,Int.Pd:0011223344:01-01-2026 to 31-03-2026,,979.00,130029.00
+12/04/2026,MOD interest,,410.00,130439.00
+18/04/2026,F.D. Int payout,,600.00,131039.00
+25/04/2026,RD maturity interest,,800.00,131839.00
+02/05/2026,Interest on deposit 5566,,300.00,132139.00
+20/05/2026,Flexi deposit int,,150.00,132289.00
+30/06/2026,Credit Interest,,985.00,133274.00

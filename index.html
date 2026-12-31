@@ -522,7 +522,7 @@ body.dark #askMeModal .ask-result-row{background:#18211D!important;border-color:
   <div class="masthead">
     <div>
       <h2 class="masthead-title">Financial Calculator with Bank Interest Comparison</h2>
-      <div class="masthead-sub">EMI &middot; Deposits &middot; Age &middot; Bank Statement Interest &middot; Reconciliation &middot; SHG Grading &middot; <strong>v8.23</strong></div>
+      <div class="masthead-sub">EMI &middot; Deposits &middot; Age &middot; Bank Statement Interest &middot; Reconciliation &middot; SHG Grading &middot; <strong>v8.24</strong></div>
     </div>
     <div class="masthead-badge">
       <strong>Anil Sharma</strong>
@@ -1678,7 +1678,7 @@ body.dark #askMeModal .ask-result-row{background:#18211D!important;border-color:
   </div>
 
   <footer>
-    Developed by <strong>Anil Sharma</strong>, Former General Manager, Central Bank of India &middot; <strong>v8.23</strong>
+    Developed by <strong>Anil Sharma</strong>, Former General Manager, Central Bank of India &middot; <strong>v8.24</strong>
   </footer>
 </div>
 
@@ -5205,84 +5205,77 @@ function stmtNarrationText(r){
     .replace(/\s+/g,' ')
     .trim();
 }
+function stmtInterestAccountType(){
+  if(window.__fcAcctType==='loan'||window.__fcAcctType==='deposit') return window.__fcAcctType;
+  return document.getElementById('stmtAccountType')?.value==='loan'?'loan':'deposit';
+}
+/* v8.24: only this account's own interest is counted as "bank interest".
+   - Savings / deposit account: only interest CREDITED on this account (SB interest). Interest on FDs, RDs,
+     term, sweep, MOD, flexi or any other deposit, and interest debits (usually loan interest recovered from the
+     account) are listed but not counted.
+   - Loan / OD / CC account: only interest DEBITED (charged) on this account, even where the narration names the
+     FD the OD is secured against. Interest credits (FD or deposit interest routed into the account, subvention,
+     refunds) are listed but not counted.
+   Transfers, reversals, TDS and third-party payments that mention interest stay excluded, as before. */
 function stmtInterestTx(r, previousRow){
   const n=stmtNarrationText(r);
-  const hasInterest=/\binterest\b|\bint\b|\bintt\b|\bintrest\b|\bloan\s+interest\b|\binterest\s*(debit|credit|charged|debited|credited|applied)\b/.test(n);
-  if(!hasInterest)return {isInterest:false,excluded:false,credit:0,debit:0,net:0,amount:0,type:''};
+  const none={isInterest:false,excluded:false,credit:0,debit:0,net:0,amount:0,type:''};
+  const hasInterest=/\binterest\b|\bint\b|\bintt\b|\bintrest\b|\bintr\b|\bintst\b|\bloan\s+interest\b|\binterest\s*(debit|credit|charged|debited|credited|applied)\b/.test(n);
+  if(!hasInterest)return none;
+  const acct=stmtInterestAccountType();
+  const exclude=(why)=>({isInterest:false,excluded:true,credit:0,debit:0,net:0,amount:0,type:'Interest-related, not counted ('+why+')'});
 
-  // Narrations that mention "interest" but do NOT represent the bank's own
-  // periodic interest payment/charge on THIS account — e.g. a transfer of
-  // interest from another account, a sweep, TDS on interest, a reversal/
-  // adjustment/correction, subvention, or a provisional entry. These must
-  // not inflate "Bank interest credited/charged" used for the comparison.
-  const near=(a,b)=>new RegExp('\\b'+a+'\\b[\\s\\S]{0,25}\\b'+b+'\\b|\\b'+b+'\\b[\\s\\S]{0,25}\\b'+a+'\\b').test(n);
+  // Direction first: amount columns, then running-balance movement, then explicit narration words.
+  let credit=Math.abs(Number(r?.credit||0));
+  let debit=Math.abs(Number(r?.debit||0));
+  if(credit===0 && debit===0 && previousRow && r?.balance!=null && previousRow?.balance!=null){
+    const delta=Number(r.balance)-Number(previousRow.balance);
+    if(delta>0) credit=delta; else if(delta<0) debit=-delta;
+  }
+  const creditWords=/\bcredit(?:ed|ing)?\b|\bcr\b|\binterest\s*credit\b|\bint\s*cr\b|\bcredited\s+by\b|\bint\s*pd\b|\binterest\s*paid\b/.test(n);
+  const debitWords=/\bdebit(?:ed|ing)?\b|\bdr\b|\binterest\s*debit\b|\bint\s*(dr|debit)\b|\binterest\s+charged\b|\binterest\s+debited\b|\bcharged\s+interest\b|\bint\s*(coll|recovered|recovery)\b|\binterest\s*(collected|recovered|recovery)\b/.test(n);
+  if(debitWords && !creditWords && debit===0 && credit>0){ debit=credit; credit=0; }
+  if(creditWords && !debitWords && credit===0 && debit>0){ credit=debit; debit=0; }
+  const isDebit=debit>0&&(credit===0||debitWords), isCredit=credit>0&&!isDebit;
+
+  const near=(a,b)=>new RegExp('\\b(?:'+a+')\\b[\\s\\S]{0,25}\\b(?:'+b+')\\b|\\b(?:'+b+')\\b[\\s\\S]{0,25}\\b(?:'+a+')\\b').test(n);
   const nonGenuine =
-    near('interest','transfer(?:red)?|trf') ||
-    /\bint\s*\.?\s*trf\b/.test(n) ||
-    /\btrf\b.*\b(fr|frm|from)\b/.test(n) ||
-    near('interest','sweep(?:t)?') ||
-    near('interest','tds') ||
-    /\binterest\s*(reversal|reversed|adjustment|adjusted|correction|corrected)\b/.test(n) ||
-    near('interest','reversal|reversed|adjustment|adjusted') ||
-    near('interest','subvention') ||
+    near('interest|int','transfer(?:red)?|trf') || /\bint\s*\.?\s*trf\b/.test(n) || /\btrf\b.*\b(fr|frm|from)\b/.test(n) ||
+    near('interest|int','tds') ||
+    /\binterest\s*(reversal|reversed|adjustment|adjusted|correction|corrected)\b/.test(n) || near('interest|int','reversal|reversed|rev|adjustment|adjusted|adj') ||
+    near('interest|int','subvention|subsidy') ||
     /\bprovisional\s*interest\b|\binterest\s*provision\b/.test(n) ||
     /\binterest\s*(warrant|cheque|instrument)\b/.test(n) ||
     /\binterest\s*rate\s*(change|revision|revised)\b/.test(n);
-  if(nonGenuine)return {isInterest:false,excluded:true,credit:0,debit:0,net:0,amount:0,type:'Interest-related, not counted (transfer/adjustment)'};
+  if(nonGenuine)return exclude('transfer, reversal, TDS or subvention');
 
-  // Interest belonging to a different deposit/loan product — e.g. a Fixed
-  // Deposit, Recurring Deposit, Term Deposit, NRE/NRO deposit, KVP, PPF,
-  // SCSS, or Monthly Income Scheme — that happens to be credited into or
-  // referenced from THIS statement is not this savings account's own
-  // interest and must not be counted as "Bank interest credited/charged".
-  const otherProduct=/\b(fdr?|fd's?|fixed\s*deposit|term\s*deposit|tdr|stdr|\btd\b|\brd\b|recurring\s*deposit|\bnre\b|\bnro\b|\bfcnr\b|\bkvp\b|\bppf\b|\bmis\b|\bscss\b|\bssy\b|sukanya|\bnsc\b|tax\s*saver)\b/.test(n);
-  if(otherProduct)return {isInterest:false,excluded:true,credit:0,debit:0,net:0,amount:0,type:'Interest-related, not counted (other deposit product, e.g. FD/RD/term deposit)'};
+  // Interest received from someone else (NEFT/RTGS/IMPS/UPI/cheque/collection) or from another source.
+  if(/\bneft\b|\brtgs\b|\bimps\b|\bupi\b|\bcheque\b|\bchq\b|\bclg\b|\bcollection\b|\butr\b/.test(n)) return exclude('received by transfer, not this account\'s interest');
+  if((/\b(it\s*refund|income\s*tax\s*refund|tax\s*refund|refund)\b/.test(n)) || /\bbond\b|\bdebenture\b|\bsecurit(?:y|ies)\b|\bdividend\b|\binsurance\b|\bstaff\s*loan\b|\bcompensation\b|\bmargin\s*money\b|\bdelayed\s*payment\b/.test(n))
+    return exclude('not this account\'s own interest');
+  // Interest moved from another account number ("from 1234567890").
+  if(/\b(from|frm|fr|by)\s*(a\s*c|ac|acct|account)?\s*(no)?\s*\d{6,}\b/.test(n)) return exclude('from another account');
 
-  // Interest that did not originate from the bank's own core-banking interest
-  // run — e.g. interest on an income-tax refund, on bonds/debentures/
-  // securities, dividend-and-interest payouts, insurance/staff-loan
-  // subsidy interest, or compensation/delayed-payment interest — is not
-  // this account's own savings/current interest even though it lands in
-  // this statement as a credit.
-  const otherSource=/\b(it\s*refund|income\s*tax\s*refund|tax\s*refund|refund)\b/.test(n) && /\binterest\b/.test(n)
-    || /\bbond\b|\bdebenture\b|\bsecurit(?:y|ies)\b|\bdividend\b|\binsurance\b|\bstaff\s*loan\b|\bcompensation\b|\bmargin\s*money\b|\bdelayed\s*payment\b/.test(n);
-  if(otherSource)return {isInterest:false,excluded:true,credit:0,debit:0,net:0,amount:0,type:'Interest-related, not counted (not this account\'s own interest)'};
+  // Interest on deposits and other products: FD, RD, term, sweep, MOD, flexi, NRE/NRO, small savings, etc.
+  const savingsWords=/\b(sb|s\s*b|savings?|sav|sba|casa|current|ca)\b/.test(n);
+  const depositProduct=
+    /\b(fdr?|fds|f\s*d|fixed\s*dep(osit)?|term\s*dep(osit)?|tdr|stdr|e\s*tdr|e\s*stdr|td|t\s*d|rd|r\s*d|recurring\s*dep(osit)?|mod|mods|multi\s*option|flexi|sweep|swp|auto\s*sweep|reinvest(ment)?|cumulative|mis|scss|ssy|sukanya|nsc|kvp|ppf|nre|nro|fcnr|tax\s*saver|annuity|special\s*deposit|deposit\s*(a\s*c|ac|acct|account|no|receipt))\b/.test(n) ||
+    /\b(maturity|matured|premature|pre\s*mature|payout|pay\s*out)\b/.test(n) ||
+    (/\b(deposit|deposits|dep)\b/.test(n) && !savingsWords);
 
-  // A credit narration that references an external transfer instrument
-  // (NEFT/RTGS/IMPS/UPI/cheque/collection/UTR) alongside the word "interest"
-  // is money received from a third party that happens to mention interest —
-  // for example interest paid by another company via NEFT — not the bank's
-  // own periodic interest credit on this account.
-  const externalInstrument=/\bneft\b|\brtgs\b|\bimps\b|\bupi\b|\bcheque\b|\bchq\b|\bclg\b|\bcollection\b|\butr\b/.test(n);
-  if(externalInstrument)return {isInterest:false,excluded:true,credit:0,debit:0,net:0,amount:0,type:'Interest-related, not counted (external transfer referencing interest)'};
-
-  let credit=Math.abs(Number(r?.credit||0));
-  let debit=Math.abs(Number(r?.debit||0));
-
-  // If the statement exposes only an amount/DR-CR style field and the
-  // mapper could not establish direction, use the running-balance movement.
-  if(credit===0 && debit===0 && previousRow &&
-     r?.balance!=null && previousRow?.balance!=null){
-    const delta=Number(r.balance)-Number(previousRow.balance);
-    if(delta>0) credit=delta;
-    else if(delta<0) debit=-delta;
+  if(acct==='loan'){
+    // On a loan / OD / CC account, only interest charged (debited) on this account counts.
+    if(isCredit) return exclude(depositProduct?'deposit interest credited into the loan account':'interest credit in a loan account, not interest charged');
+    // A debit naming the security (e.g. "Int on OD agst FD") is still the OD's own interest. A debit that pays
+    // interest on another product (e.g. "RD interest recovered") is not.
+    if(depositProduct && !/\b(od|cc|o\s*d|c\s*c|loan|overdraft|cash\s*credit|agst|against|ag|secured)\b/.test(n)) return exclude('interest on another product');
+  } else {
+    if(depositProduct) return exclude('interest on FD, RD, term, sweep or other deposit');
+    // On a savings / deposit account the bank pays interest; an interest debit is usually loan interest recovered.
+    if(isDebit) return exclude('interest debit in a savings account, usually loan interest recovered');
   }
-
-  // Narration direction has priority where it is explicit.
-  const creditWords=/\bcredit(?:ed|ing)?\b|\bcr\b|\binterest\s*credit\b|\bint\s*cr\b|\bcredited\s+by\b/.test(n);
-  const debitWords=/\bdebit(?:ed|ing)?\b|\bdr\b|\binterest\s*debit\b|\bint\s*(dr|debit)\b|\binterest\s+charged\b|\binterest\s+debited\b|\bcharged\s+interest\b/.test(n);
-
-  if(debitWords && debit===0 && credit>0){ debit=credit; credit=0; }
-  if(creditWords && credit===0 && debit>0){ credit=debit; debit=0; }
-
-  // If there is still only one side, accept it regardless of narration.
-  if(debit>0 && credit===0)return {isInterest:true,credit:0,debit,net:-debit,amount:debit,type:'Interest charged'};
-  if(credit>0 && debit===0)return {isInterest:true,credit,debit:0,net:credit,amount:credit,type:'Interest credited'};
-
-  // Both sides should not normally occur; explicit narration decides.
-  if(debitWords && debit>0)return {isInterest:true,credit:0,debit,net:-debit,amount:debit,type:'Interest charged'};
-  if(creditWords && credit>0)return {isInterest:true,credit,debit:0,net:credit,amount:credit,type:'Interest credited'};
-
+  if(isDebit)return {isInterest:true,credit:0,debit,net:-debit,amount:debit,type:'Interest charged'};
+  if(isCredit)return {isInterest:true,credit,debit:0,net:credit,amount:credit,type:'Interest credited'};
   return {isInterest:true,credit:0,debit:0,net:0,amount:0,type:'Interest — direction unresolved'};
 }
 
@@ -7270,6 +7263,7 @@ document.getElementById('askMeModal')?.addEventListener('click',function(e){
   }
   function interestDaily(rows,slabs,openingOverride,accountType,openingTag){
     accountType = accountType==='loan' ? 'loan' : 'deposit';
+    window.__fcAcctType=accountType;
     const rs=(rows||[]).filter(r=>r.date instanceof Date&&!isNaN(r.date)).sort((a,b)=>a.date-b.date);
     if(!rs.length)return {days:[],monthly:[],total:0,error:'No dated transactions found.',accountType};
 
@@ -7645,8 +7639,8 @@ document.getElementById('askMeModal')?.addEventListener('click',function(e){
 })();
 </script>
 <script>
-/* ---------- v8.23 additions: day-count option, interest-period comparison, APR, self-test health check, offline ---------- */
-const FC_VERSION='8.23';
+/* ---------- v8.23/v8.24 additions: day-count option, interest-period comparison, APR, self-test health check, offline ---------- */
+const FC_VERSION='8.24';
 
 /* Day-count basis for the bank statement interest engine. 365 fixed is the default (as before). */
 function stmtDayCountMode(){ return document.getElementById('stmtDayCount')?.value==='actual'?'actual':'365'; }
@@ -7818,6 +7812,15 @@ function runHealthCheck(){
       const exp=(13*100000+18*150000+9*150000+19*130000)*0.03/365;
       add('Savings daily product (365-day)',near(r.total,exp,0.005),'1 Jan–28 Feb 2026 at 3%: expected ₹'+stmtMoney(exp)+', got ₹'+stmtMoney(r.total));
     } finally { window.__fiqMapped=keep; }
+  });
+  safe('Own interest only',()=>{
+    const keep=window.__fcAcctType;
+    try{
+      const t=(acct,narr,dr,cr)=>{window.__fcAcctType=acct;return stmtInterestTx({narration:narr,debit:dr,credit:cr,balance:null},null).isInterest;};
+      const ok=t('deposit','SB Interest credited',0,500)&&!t('deposit','INT ON FD 12345',0,500)&&!t('deposit','Sweep FD interest',0,50)&&!t('deposit','Int recovered loan ac 998877',900,0)
+        &&t('loan','Interest debited',900,0)&&t('loan','Int on OD agst FD',900,0)&&!t('loan','FD interest credited',0,500);
+      add('Only the account\'s own interest counted',ok,'Savings: SB interest counted; FD, sweep and loan-recovery interest left out. Loan: interest debits counted, including OD against FD; FD interest credited left out');
+    } finally { window.__fcAcctType=keep; }
   });
   safe('Reconciliation',()=>{ const books=[{date:new Date(2026,0,1),debit:0,credit:5000,balance:5000,desc:''},{date:new Date(2026,0,5),debit:2000,credit:0,balance:3000,desc:''}]; const bank=[{date:new Date(2026,0,2),debit:0,credit:5000,balance:5000,desc:''},{date:new Date(2026,0,20),debit:100,credit:0,balance:4900,desc:''}]; const res=reconcile(books,bank,5); const st=buildReconciliationStatement(3000,4900,res.booksOnly,res.bankOnly); add('Bank reconciliation statement',near(st.diff,0)&&res.matchedCount===1,'Books ₹3,000 + cheque not presented ₹2,000 − bank charge ₹100 = bank ₹4,900; residual ₹'+fmtINR(st.diff)); add('Reconciliation column guess',typeof guessColumn==='function'&&guessColumn(['Txn Date','Withdrawal','Deposit'],['deposit'])===2,'Header row columns are recognised'); });
   const ok=tests.filter(x=>x.ok).length, total=tests.length;

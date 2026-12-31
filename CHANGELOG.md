@@ -2,6 +2,15 @@
 
 Developed by Anil Sharma, Former General Manager, Central Bank of India
 
+## v8.24 — 31 December 2026
+
+### Only this account's own interest is counted (Bank Statement Interest)
+- **Savings / deposit accounts:** only interest credited on the savings account itself is taken as the bank's interest. Interest on FDs, RDs, term, sweep, MOD and flexi deposits, "interest on deposit" entries, FD/RD maturity or payout interest, and interest debits (usually loan interest recovered from the account) are now listed as "not counted". Earlier, MOD, F.D. payout, flexi and "interest on deposit" credits were counted, and loan interest recovered was deducted.
+- **Loan / OD / CC accounts:** only interest debited (charged) on the account is counted, including an OD against FD ("Int on OD agst FD"), which v8.23 wrongly left out. FD or deposit interest credited into the loan account and subvention credits are not counted.
+- Transfers, reversals, TDS and third-party payments mentioning interest stay excluded, as before. Every left-out entry still appears in the bank entries table with the reason.
+- New sample files: Sample_Savings_Statement_Mixed_Interest.csv and Sample_CC_Statement_Mixed_Interest.csv. With them the app counts ₹1,964 (two SB credits) and ₹7,375 (two interest debits), and each period matches within ₹1.
+- App Health Check has a 15th self-test for this rule.
+
 ## v8.23 — 30 December 2026 (audit release)
 
 ### Calculation fixes

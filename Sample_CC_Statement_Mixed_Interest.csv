@@ -1,0 +1,9 @@
+Sample cash credit statement with other interest entries (illustrative) - set one slab at 10% p.a. Only the two interest debits should be counted.
+Date,Particulars,Debit,Credit,Balance
+01/04/2026,Balance brought forward,,,500000.00 Dr
+15/04/2026,Cash deposit,,100000.00,400000.00 Dr
+20/04/2026,FD interest credited 9876543210,,2000.00,398000.00 Dr
+30/04/2026,Interest debited,3665.00,,401665.00 Dr
+10/05/2026,RTGS to supplier,50000.00,,451665.00 Dr
+15/05/2026,Interest subvention credit,,500.00,451165.00 Dr
+31/05/2026,Int on OD agst FD,3710.00,,454875.00 Dr
